@@ -129,6 +129,7 @@ header .band{position:relative}
 @media(max-width:600px){.bkrow{flex-wrap:wrap}.bkrow input:first-child{flex:1 1 100%}}.bkrow a{flex:none;font-size:14px}
 .wb.opd{background:color-mix(in srgb,var(--acc) 16%,var(--bg));color:var(--acc)}.led.o{background:var(--acc)}
 #ltype{margin:16px 0 0}
+@media(min-width:601px){#filters{flex-wrap:nowrap}#filters>input{flex:2 1 0!important}#filters>select{flex:1 1 0!important;padding-inline:8px}}
 [hidden]{display:none!important}
 @media(max-width:600px){.match{gap:6px}.match button{font-size:14px;padding:8px}.smart div{grid-template-columns:minmax(0,1fr) auto}.smart span{grid-column:1/-1}}
 </style>
@@ -201,7 +202,7 @@ header .band{position:relative}
 </form>
 <div id="dls"></div>
 
-<div class="row" style="margin-top:12px"><input id="q" placeholder="ค้นหา HN, การวินิจฉัย, ICD-10" style="flex:1 1 220px"><select id="qWard" style="flex:0 1 200px"></select><select id="qSmart" style="flex:0 1 180px"><option value="">Status</option><option value="todo">ยังไม่กรอก SMART</option><option value="done">กรอก SMART แล้ว</option></select><select id="qSort" style="flex:0 1 180px"><option value="date">ล่าสุดก่อน</option><option value="bed">Ward → Bed</option></select></div>
+<div class="row" id="filters" style="margin-top:12px"><input id="q" placeholder="ค้นหา HN, การวินิจฉัย, ICD-10" style="flex:1 1 220px"><select id="qWard" style="flex:0 1 200px"></select><select id="qSmart" style="flex:0 1 180px"><option value="">Status</option><option value="todo">ยังไม่กรอก SMART</option><option value="done">กรอก SMART แล้ว</option></select><select id="qSort" style="flex:0 1 180px"><option value="date">ล่าสุดก่อน</option><option value="bed">Ward → Bed</option></select></div>
 <div id="stats"></div>
 <div id="list"></div>
 <div class="row" style="margin-top:16px"><button id="csv">คัดลอกเป็น CSV (Excel/Sheets)</button><button id="bak">คัดลอกสำรอง</button><button id="imp">นำเข้าข้อมูลสำรอง</button><span class="mute" id="msg" role="status"></span></div>
@@ -241,6 +242,10 @@ header .band{position:relative}
 <div class="row" style="margin-top:8px"><button type="button" id="optImpBtn">อ่านข้อมูล</button><span class="mute" id="optImpMsg"></span></div></details>
 <div class="grid2" id="optBoxes" style="margin-top:8px"></div>
 <div class="row" style="margin-top:10px"><button class="pri" id="optSave">บันทึกตัวเลือก</button></div></div>
+<div class="card"><h3>จับคู่วอร์ดกับรายวิชา</h3>
+<p class="mute">ตอนเพิ่มเคส เลือกวอร์ดแล้วรายวิชาจะเลือกให้อัตโนมัติ (ตัวเลือกมาจากช่องรายวิชาในกล่องตัวเลือกด้านบน)</p>
+<div class="grid2" id="wsBoxes" style="margin-top:8px"></div>
+<div class="row" style="margin-top:10px"><button class="pri" id="wsSave">บันทึกการจับคู่</button></div></div>
 <div class="card"><h3>อาจารย์ที่ปรึกษาแต่ละวอร์ด</h3>
 <p class="mute">บรรทัดละ 1 ชื่อ พิมพ์ให้ตรงกับใน SMART ตอนเพิ่มเคส ช่องอาจารย์จะแสดงเฉพาะรายชื่อของวอร์ดที่เลือก</p>
 <details style="margin-top:8px"><summary><b>รายชื่ออาจารย์ทั้งหมดจาก SMART</b> <span class="mute">ไว้คัดลอกไปใส่แต่ละวอร์ด</span></summary><textarea id="advAll" rows="6"></textarea></details>
@@ -462,7 +467,8 @@ $("#f").scrollIntoView({behavior:"smooth",block:"start"})}
 // ตารางวันที่แยกตามชั้นปี (เพิ่มชั้นปีหรือแก้รายชื่อวอร์ดของแต่ละปีได้ที่ YEAR_WARDS)
 const YEARS=["Year 5","Year 6"];
 const rotNow=()=>SET.rotY[SET.year]||(SET.rotY[SET.year]={});
-function fillRot(){const r=rotNow()[$("#ward").value]||{};["subj","site","rStart","rEnd"].forEach(k=>{if(k[0]==="r")$("#"+k).value=dmy(r[k]);else setVal(k,r[k]||"")})}
+function fillRot(){const w=$("#ward").value,r=rotNow()[w]||{};["subj","site","rStart","rEnd"].forEach(k=>{if(k[0]==="r")$("#"+k).value=dmy(r[k]);else setVal(k,r[k]||"")});
+const ms=CFG.wardSubj&&CFG.wardSubj[w];if(ms)setVal("subj",ms)} // รายวิชาที่ admin จับคู่ไว้กับวอร์ด
 // ผู้ป่วยนอก: วันที่สิ้นสุดการดูแล = วันที่เริ่มดูแลอัตโนมัติ
 function opdDates(){if($("#ptype").value==="ผู้ป่วยนอก"&&$("#cStart").value)$("#cEnd").value=$("#cStart").value}
 $("#f").addEventListener("change",e=>{if(e.target.id==="ptype"||e.target.id==="cStart"||e.target.closest(".dtw")?.contains($("#cStart")))opdDates()});
@@ -675,13 +681,16 @@ function renderOpts(){const lines=a=>(a||[]).join("\n");
 $("#optBoxes").innerHTML=OPT_FIELDS.map(([k,l])=>`<div><label for="opt-${k}">${esc(l)} <span class="mute">(${(CFG.opts&&CFG.opts[k]||[]).length})</span></label><textarea id="opt-${k}" rows="5">${esc(lines(CFG.opts&&CFG.opts[k]))}</textarea></div>`).join("");
 const aw=[...new Set([...(CFG.wards?.["Year 5"]||DEFAULT_WARDS["Year 5"]),...(CFG.wards?.["Year 6"]||DEFAULT_WARDS["Year 6"])])];
 $("#advBoxes").innerHTML=aw.map(w=>`<div><label>${esc(w)} <span class="mute">(${advFor(w).length})</span></label><textarea data-advw="${esc(w)}" rows="5">${esc(lines(advFor(w)))}</textarea></div>`).join("");
-$("#advAll").value=lines(CFG.advAll)}
+$("#advAll").value=lines(CFG.advAll);
+const subs=(CFG.opts&&CFG.opts.subj)||[],ws=CFG.wardSubj||{};
+$("#wsBoxes").innerHTML=aw.map(w=>`<div><label>${esc(w)}</label><select data-wsw="${esc(w)}"><option value="">— ไม่ตั้ง —</option>${[...new Set([...subs,...(ws[w]&&!subs.includes(ws[w])?[ws[w]]:[])])].map(x=>`<option ${x===ws[w]?"selected":""}>${esc(x)}</option>`).join("")}</select></div>`).join("")}
 function renderCfg(){renderOpts();$("#wNoStudy").value=(CFG.noStudy||["Elective II"]).join("\n");const wl=y=>((CFG.wards&&CFG.wards[y]&&CFG.wards[y].length)?CFG.wards[y]:DEFAULT_WARDS[y]).join("\n");$("#wY5").value=wl("Year 5");$("#wY6").value=wl("Year 6");
 $("#cfgList").innerHTML=TOGGLES.map(([k,l])=>`<label class="ck"><input type="checkbox" data-cfg="${k}" ${CFG.hide[k]?"":"checked"}> ${esc(l)}</label>`).join("")}
 async function saveCfg(msg){const {error}=await sb.from("app_config").upsert({id:1,data:CFG,updated_at:new Date().toISOString()});
 if(error){say("บันทึกไม่สำเร็จ: "+error.message);return false}renderCfg();applyWards();if(!$("#f").hidden)setupForm();say(msg);return true}
 const optLines=v=>[...new Set(v.split(/\n/).map(x=>x.trim()).filter(Boolean))];
 $("#optSave").addEventListener("click",()=>{const o={};OPT_FIELDS.forEach(([k])=>{o[k]=optLines($("#opt-"+k).value)});CFG={...CFG,opts:o};saveCfg("บันทึกตัวเลือกแล้ว")});
+$("#wsSave").addEventListener("click",()=>{const m={};$$("#wsBoxes [data-wsw]").forEach(s=>{if(s.value)m[s.dataset.wsw]=s.value});CFG={...CFG,wardSubj:m};saveCfg("บันทึกการจับคู่วอร์ดกับรายวิชาแล้ว")});
 $("#advSave").addEventListener("click",()=>{const a={};$$("#advBoxes [data-advw]").forEach(t=>{a[t.dataset.advw]=optLines(t.value)});CFG={...CFG,advisers:a,advAll:optLines($("#advAll").value)};saveCfg("บันทึกรายชื่ออาจารย์แล้ว")});
 // อ่านข้อมูลฟอร์ม SMART ที่คัดลอกจาก Console แล้วเติมตัวเลือกให้ (ยังไม่บันทึกจนกด "บันทึกตัวเลือก")
 $("#optImpBtn").addEventListener("click",()=>{let j;try{j=JSON.parse($("#optImp").value)}catch(e){$("#optImpMsg").textContent="อ่านไม่ได้: ต้องเป็นข้อความที่คัดลอกจาก Console";return}
