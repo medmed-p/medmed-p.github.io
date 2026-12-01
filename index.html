@@ -127,6 +127,8 @@ header .band{position:relative}
 .sortsel{width:auto;min-height:38px;padding:4px 10px;font-size:14px}
 .bkrow{display:flex;gap:8px;align-items:center;margin-top:6px}.bkrow input{flex:1}.bkrow .bksub{flex:0 1 9em}
 @media(max-width:600px){.bkrow{flex-wrap:wrap}.bkrow input:first-child{flex:1 1 100%}}.bkrow a{flex:none;font-size:14px}
+.wb.opd{background:color-mix(in srgb,var(--acc) 16%,var(--bg));color:var(--acc)}.led.o{background:var(--acc)}
+#ltype{margin:16px 0 0}
 [hidden]{display:none!important}
 @media(max-width:600px){.match{gap:6px}.match button{font-size:14px;padding:8px}.smart div{grid-template-columns:minmax(0,1fr) auto}.smart span{grid-column:1/-1}}
 </style>
@@ -386,6 +388,8 @@ fillWardSelects();
 // ใช้รายชื่อวอร์ดตามปีที่เลือก แล้ววาดทุกหน้าใหม่
 function applyWards(){const yw=(CFG.wards&&CFG.wards[SET.year]&&CFG.wards[SET.year].length?CFG.wards[SET.year]:DEFAULT_WARDS[SET.year])||DEFAULT_WARDS["Year 5"];
 WARDS=yw.slice();const ns=CFG.noStudy||["Elective II"];STUDY_WARDS=WARDS.filter(w=>!ns.includes(w));if(!STUDY_WARDS.length)STUDY_WARDS=WARDS.slice();if(!STUDY_WARDS.includes(st.ward))st.ward=STUDY_WARDS[0];fillWardSelects();renderNav();reset();renderRot();renderLog()}
+let logType="all"; // ตัวกรองหน้าเคส: all | ipd | opd
+const isOPD=c=>c.ptype==="ผู้ป่วยนอก";
 let cases=[],SET={rotW:{},rotY:{"Year 5":{},"Year 6":{}},year:"Year 5",rot:{}},editId=null,openSmart=null; // SET = การตั้งค่าส่วนตัว (ตาราง settings)
 const th=d=>{if(!d)return"";const[y,m,dd]=d.split("-");return`${dd}/${m}/${+y+543}`};
 // วันที่: เก็บในระบบเป็น yyyy-mm-dd แต่แสดงและพิมพ์เป็น dd/mm/yyyy (พิมพ์ปี พ.ศ. ก็ได้)
@@ -459,6 +463,9 @@ $("#f").scrollIntoView({behavior:"smooth",block:"start"})}
 const YEARS=["Year 5","Year 6"];
 const rotNow=()=>SET.rotY[SET.year]||(SET.rotY[SET.year]={});
 function fillRot(){const r=rotNow()[$("#ward").value]||{};["subj","site","rStart","rEnd"].forEach(k=>{if(k[0]==="r")$("#"+k).value=dmy(r[k]);else setVal(k,r[k]||"")})}
+// ผู้ป่วยนอก: วันที่สิ้นสุดการดูแล = วันที่เริ่มดูแลอัตโนมัติ
+function opdDates(){if($("#ptype").value==="ผู้ป่วยนอก"&&$("#cStart").value)$("#cEnd").value=$("#cStart").value}
+$("#f").addEventListener("change",e=>{if(e.target.id==="ptype"||e.target.id==="cStart"||e.target.closest(".dtw")?.contains($("#cStart")))opdDates()});
 $("#ward").addEventListener("change",()=>{fillRot();setupChoice("adv",advFor($("#ward").value));setVal("adv","")});
 function renderRot(){$("#rotYears").innerHTML=YEARS.map(y=>`<button type="button" class="chip ${y===SET.year?"on":""}" data-year="${esc(y)}">${esc(y)}</button>`).join("");
 const rw=rotNow(),DT='type="text" class="dt" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"';
@@ -471,16 +478,16 @@ $("#addBtn").addEventListener("click",()=>{editId=null;openForm(null)});
 $("#fCancel").addEventListener("click",closeForm);
 $("#f").addEventListener("submit",async e=>{e.preventDefault();const btn=$("#fSave");if(btn.disabled)return;
 const old=cases.find(x=>x.id===editId),c={id:editId||null,smart:old?old.smart:false};
-F.forEach(([k,,,t])=>{const el=$("#"+k);c[k]=t==="c"?el.checked:t==="d"?iso(el.value):el.value.trim()});c.ward=$("#ward").value;c.bed=$("#bed").value.trim();c.dc=old?!!old.dc:false;
+opdDates();F.forEach(([k,,,t])=>{const el=$("#"+k);c[k]=t==="c"?el.checked:t==="d"?iso(el.value):el.value.trim()});c.ward=$("#ward").value;c.bed=$("#bed").value.trim();c.dc=old?!!old.dc:false;
 btn.disabled=true;btn.textContent="กำลังบันทึก...";const ok=await saveCase(c);btn.disabled=false;
 if(!ok){btn.textContent="ลองบันทึกอีกครั้ง";return}
 cases=old?cases.map(x=>x.id===old.id?c:x):[...cases,c];
 SET.rot={ward:c.ward};{const r=rotNow();r[c.ward]={...r[c.ward],...Object.fromEntries(["subj","site","rStart","rEnd"].filter(k=>c[k]).map(k=>[k,c[k]]))}};saveSet();
 closeForm();renderLog();say("บันทึกแล้ว")});
-function card(c){const m=missing(c);return`<div class="item ${c.dc?"dc":""}">
-<div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div>${c.ward?`<span class="wb">${esc(c.ward)}</span>`:""}${c.bed?`<b class="bed">${esc(c.bed)}</b>`:""}
+function card(c){const m=missing(c);return`<div class="item ${c.dc&&!isOPD(c)?"dc":""}">
+<div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div>${c.ward?`<span class="wb">${esc(c.ward)}</span>`:""}${isOPD(c)?`<span class="wb opd">OPD</span>`:""}${c.bed?`<b class="bed">${esc(c.bed)}</b>`:""}
 <div class="dxl">${esc(c.dx||"ยังไม่ใส่การวินิจฉัย")}</div><div class="mute">HN ${esc(c.hn||"-")} · ${esc(c.ptype||"")} · ${esc(dmy(c.cStart))}${c.dc&&c.cEnd?" – "+esc(dmy(c.cEnd)):""}</div></div>
-<div class="acts"><button class="ib ed" data-e="${c.id}" aria-label="แก้ไข">แก้</button>${c.dc?`<button class="ib un" data-dc="${c.id}" aria-label="ย้ายกลับเป็น active">↺</button>`:`<button class="ib d" data-dc="${c.id}">D/C</button>`}<button class="ib lb" data-s="${c.id}" aria-label="เตรียมกรอก SMART">SMART${c.smart?"":`<i class="dot"></i>`}</button></div></div>
+<div class="acts"><button class="ib ed" data-e="${c.id}" aria-label="แก้ไข">แก้</button>${isOPD(c)?"":c.dc?`<button class="ib un" data-dc="${c.id}" aria-label="ย้ายกลับเป็น active">↺</button>`:`<button class="ib d" data-dc="${c.id}">D/C</button>`}<button class="ib lb" data-s="${c.id}" aria-label="เตรียมกรอก SMART">SMART${c.smart?"":`<i class="dot"></i>`}</button></div></div>
 <div>${c.smart?`<span class="tag g">กรอก SMART แล้ว</span>`:""}${m.length?`<span class="tag w">ยังขาด: ${esc(m.join(", "))}</span>`:""}${c.epa?`<span class="tag">ขอ EPA</span>`:""}</div>
 ${openSmart===c.id?`<div class="smart"><p class="mute" style="margin-bottom:6px">เรียงตามลำดับช่องในฟอร์ม SMART แตะ “คัดลอก” แล้ววางทีละช่อง</p>${F.map((f,n)=>`<div><span>${esc(f[1])}</span><p>${esc(val(c,f))||"—"}</p>${f[3]==="c"?"<i></i>":`<button class="sm" data-cp="${c.id}:${n}">คัดลอก</button>`}</div>`).join("")}
 <div class="row" style="margin-top:8px"><button class="sm" data-all="${c.id}">คัดลอกทั้งหมด</button><button class="sm pri" data-t="${c.id}">${c.smart?"ทำเป็นยังไม่กรอก":"กรอก SMART แล้ว ✓"}</button><button class="sm" data-x="${c.id}">ลบเคส</button></div></div>`:""}
@@ -491,11 +498,15 @@ const rows=cases.filter(c=>(!sj||c.ward===sj)&&(!sm||(sm==="done")===!!c.smart)&
 .sort(so==="bed"?(a,b)=>(a.ward||"").localeCompare(b.ward||"")||(a.bed||"").localeCompare(b.bed||"",undefined,{numeric:true}):(a,b)=>(b.cStart||"").localeCompare(a.cStart||""));
 const cnt={};cases.forEach(c=>{const k=c.ward||"ไม่ระบุวอร์ด";cnt[k]=(cnt[k]||0)+1});
 const done=cases.filter(c=>c.smart).length;
-$("#stats").innerHTML=`<div class="stat"><div><b>${cases.length}</b><span>เคสทั้งหมด</span></div><div><b>${cases.filter(c=>!c.dc).length}</b><span>Active</span></div><div><b>${cases.length-done}</b><span>ยังไม่กรอก SMART</span></div></div>
-<div class="wardbars">${WARDS.map(w=>{const v=cnt[w]||0,mx=Math.max(1,...Object.values(cnt));return`<div><span>${esc(w)}</span><i><em style="width:${v/mx*100}%"></em></i><b>${v}</b></div>`}).join("")}</div>`;
-const act=rows.filter(c=>!c.dc),his=rows.filter(c=>c.dc),aDone=act.filter(c=>c.smart).length;
-$("#list").innerHTML=cases.length?`<div class="sec"><h3><i class="led g"></i>Active Cases</h3><div class="row mute"><span>SMART ${aDone}/${act.length}</span><span class="bar" style="flex:1;max-width:160px"><i style="width:${act.length?aDone/act.length*100:0}%"></i></span>${act.length-aDone?`<span class="tag w">ยังไม่กรอก ${act.length-aDone}</span>`:""}</div>${act.map(card).join("")||`<p class="mute">ไม่มีเคส active</p>`}</div>
-<div class="sec"><h3><i class="led"></i>Discharged</h3>${his.map(card).join("")||`<p class="mute">ยังไม่มีเคสที่ D/C</p>`}</div>`:`<p class="mute">ยังไม่มีเคส กดปุ่ม + มุมขวาล่างเพื่อเริ่ม</p>`}
+$("#stats").innerHTML=`<div class="stat"><div><b>${cases.length}</b><span>เคสทั้งหมด</span></div><div><b>${cases.filter(c=>!c.dc&&!isOPD(c)).length}</b><span>Active (IPD)</span></div><div><b>${cases.length-done}</b><span>ยังไม่กรอก SMART</span></div></div>
+<div class="wardbars">${WARDS.map(w=>{const v=cnt[w]||0,mx=Math.max(1,...Object.values(cnt));return`<div><span>${esc(w)}</span><i><em style="width:${v/mx*100}%"></em></i><b>${v}</b></div>`}).join("")}</div>
+<div class="chips" id="ltype">${[["all","ทั้งหมด"],["ipd","IPD"],["opd","OPD"]].map(([v,l])=>`<button class="chip ${logType===v?"on":""}" data-lt="${v}">${l} <small>${v==="all"?cases.length:cases.filter(c=>(v==="opd")===isOPD(c)).length}</small></button>`).join("")}</div>`;
+const ipd=rows.filter(c=>!isOPD(c)),opd=rows.filter(isOPD).sort((a,b)=>(b.cStart||"").localeCompare(a.cStart||""));
+const act=ipd.filter(c=>!c.dc),his=ipd.filter(c=>c.dc),aDone=act.filter(c=>c.smart).length,oDone=opd.filter(c=>c.smart).length;
+const opdSec=`<div class="sec"><h3><i class="led o"></i>OPD</h3><div class="row mute"><span>SMART ${oDone}/${opd.length}</span>${opd.length-oDone?`<span class="tag w">ยังไม่กรอก ${opd.length-oDone}</span>`:""}</div>${opd.map(card).join("")||`<p class="mute">ยังไม่มีเคสผู้ป่วยนอก</p>`}</div>`;
+$("#list").innerHTML=!cases.length?`<p class="mute">ยังไม่มีเคส กดปุ่ม + มุมขวาล่างเพื่อเริ่ม</p>`:logType==="opd"?opdSec:`<div class="sec"><h3><i class="led g"></i>Active Cases</h3><div class="row mute"><span>SMART ${aDone}/${act.length}</span><span class="bar" style="flex:1;max-width:160px"><i style="width:${act.length?aDone/act.length*100:0}%"></i></span>${act.length-aDone?`<span class="tag w">ยังไม่กรอก ${act.length-aDone}</span>`:""}</div>${act.map(card).join("")||`<p class="mute">ไม่มีเคส active</p>`}</div>
+<div class="sec"><h3><i class="led"></i>Discharged</h3>${his.map(card).join("")||`<p class="mute">ยังไม่มีเคสที่ D/C</p>`}</div>${logType==="all"?opdSec:""}`}
+$("#stats").addEventListener("click",e=>{const b=e.target.closest("[data-lt]");if(!b)return;logType=b.dataset.lt;renderLog()});
 $("#list").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,find=id=>cases.find(c=>c.id==id);
 if(d.s){openSmart=openSmart===d.s?null:d.s;renderLog()}
 if(d.t){const c=find(d.t);c.smart=!c.smart;b.disabled=true;if(!await saveCase(c))c.smart=!c.smart;renderLog()}
