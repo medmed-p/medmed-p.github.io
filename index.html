@@ -130,6 +130,25 @@ header .band{position:relative}
 .wb.opd{background:color-mix(in srgb,var(--acc) 16%,var(--bg));color:var(--acc)}.led.o{background:var(--acc)}
 #ltype{margin:16px 0 0}
 @media(min-width:601px){#filters{flex-wrap:nowrap}#filters>input{flex:2 1 0!important}#filters>select{flex:1 1 0!important;padding-inline:8px}}
+.nlfiles{display:grid;gap:10px;margin-top:12px}
+.nlfile{display:flex;gap:12px;align-items:center;text-align:start;width:100%;padding:16px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.nlfile:hover{border-color:var(--blue)}.nln{font-family:Anuphan,sans-serif;font-size:20px;color:var(--blue);flex:none}
+.nlt{display:flex;flex-direction:column;flex:1}.nlt b{font-family:Anuphan,sans-serif;font-size:17px}.nlb{display:flex;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:45%}
+.nlhead{display:flex;gap:12px;align-items:center;margin-bottom:12px}.nlhead>div{flex:1}.nlhead button{flex:none;font-size:20px;min-width:44px}
+.nltimer{font-family:Anuphan,sans-serif;font-size:22px;color:var(--acc);flex:none}
+.nlstart{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:32px 0}
+button.big{min-width:220px;min-height:72px;font-size:22px;font-family:Anuphan,sans-serif;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+button.big small{font-size:13px;font-family:"IBM Plex Sans Thai",sans-serif;opacity:.8}
+.opt.picked{border-color:var(--blue);border-width:2px;background:color-mix(in srgb,var(--blue) 12%,var(--bg))}
+.nlans{border-inline-start:4px solid var(--blue)}.nlans p{margin:6px 0}
+.nlnav{justify-content:space-between;margin-top:12px}
+.nlscore{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;text-align:center}.nlscore b{display:block;font-family:Anuphan,sans-serif;font-size:34px;color:var(--blue)}.nlscore span{color:var(--mute);font-size:14px}
+.nltopics div,.nlhist div{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.nlhist div{grid-template-columns:auto auto minmax(0,1fr) auto}
+.nltopics i,.nlhist i{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.nltopics em,.nlhist em{display:block;height:100%;background:var(--ok)}
+.nltopics em.mid{background:#d9a300}.nltopics em.lo{background:var(--bad)}
+.nlrev{border-top:1px solid var(--line);padding:10px 0}.nlrev p{margin:4px 0}.nlrev.bad b{color:var(--bad)}
+@media(max-width:600px){.nlhist div{grid-template-columns:1fr auto}.nlhist i,.nlhist .mute{display:none}.nlb{max-width:40%}}
 [hidden]{display:none!important}
 @media(max-width:600px){.match{gap:6px}.match button{font-size:14px;padding:8px}.smart div{grid-template-columns:minmax(0,1fr) auto}.smart span{grid-column:1/-1}}
 </style>
@@ -139,7 +158,7 @@ header .band{position:relative}
 <div id="acct" class="acct"></div>
 <h1>MedMed</h1>
 <p>From someone</p>
-<nav id="nav"><a href="#log">Case record</a><a href="#lecture">Lecture</a><a href="#quiz">Quiz</a><a href="#links">Link</a><a href="#admin" hidden>Admin</a></nav>
+<nav id="nav"><a href="#log">Case record</a><a href="#lecture">Lecture</a><a href="#quiz">Quiz</a><a href="#nl2">NL2</a><a href="#links">Link</a><a href="#admin" hidden>Admin</a></nav>
 </div></header>
 
 <main>
@@ -216,6 +235,13 @@ header .band{position:relative}
 <details class="card" id="rotBox"><summary><b>ตั้งวันที่ปฏิบัติของแต่ละวอร์ด</b> <span class="mute">ตั้งครั้งเดียว เลือกวอร์ดในฟอร์มแล้ววันที่ขึ้นเอง</span></summary>
 <div class="chips" id="rotYears"></div>
 <div id="rotRows"></div><div class="row" style="margin-top:10px"><button type="button" class="pri" id="rotSave">บันทึกตาราง</button></div></details>
+</section>
+
+<section id="v-nl2" class="band" hidden>
+<div id="nl2"></div>
+<details class="card" id="nlBox" hidden><summary><b>จัดการไฟล์ข้อสอบ</b> <span class="mute" id="nlCount"></span></summary>
+<div class="row" style="margin-top:10px"><label class="filebtn">นำเข้าไฟล์ข้อสอบ (.json)<input type="file" id="nlFile" accept=".json,application/json" hidden></label></div>
+<div id="nlPrev"></div><div id="nlList"></div></details>
 </section>
 
 <section id="v-links" class="band" hidden>
@@ -299,9 +325,10 @@ const say=t=>{const m=$("#toast");m.textContent=t;m.hidden=false;clearTimeout(sa
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){return false}}
 
 // ---------- routing
-const views=["log","lecture","quiz","links","admin"];
+const views=["log","lecture","quiz","nl2","links","admin"];
+const NL2="NL2"; // ชุดข้อสอบที่ ward = "NL2" ขึ้นในแท็บ NL2 เท่านั้น
 // ส่วนที่ admin เปิด/ปิดให้ผู้ใช้ทั่วไปเห็นได้
-const TOGGLES=[["tab_log","หน้า Case record"],["tab_lecture","หน้า Lecture"],["tab_quiz","หน้า Quiz"],["tab_links","หน้า Link"],["box_rot","กล่องตั้งวันที่ปฏิบัติ (ใน Case record)"],["box_sheet","กล่องเชื่อม Google Sheet (ใน Case record)"]];
+const TOGGLES=[["tab_log","หน้า Case record"],["tab_lecture","หน้า Lecture"],["tab_quiz","หน้า Quiz"],["tab_nl2","หน้า NL2"],["tab_links","หน้า Link"],["box_rot","กล่องตั้งวันที่ปฏิบัติ (ใน Case record)"],["box_sheet","กล่องเชื่อม Google Sheet (ใน Case record)"]];
 const shown=k=>isAdmin||!(CFG.hide&&CFG.hide[k]);
 const allowed=v=>v==="admin"?isAdmin:shown("tab_"+v);
 function route(){const h=location.hash.slice(1),v=views.includes(h)&&allowed(h)?h:(views.find(allowed)||"log");
@@ -421,7 +448,7 @@ cases=a.data.map(r=>({...r.data,id:r.id}));
 SET={rotW:{},rot:{},...(b.data?b.data.data:{})};
 if(!SET.rotY)SET.rotY={"Year 5":SET.rotW||{},"Year 6":{}}; // ตารางเดิมย้ายเป็นของ Year 5
 YEARS.forEach(y=>{SET.rotY[y]=SET.rotY[y]||{}});if(!YEARS.includes(SET.year))SET.year="Year 5";
-applyWards();renderSheet();renderMigrate()}
+applyWards();renderSheet();renderMigrate();renderNL2()}
 async function saveCase(c){const {id,...data}=c;
 const res=id?await sb.from("cases").update({data,updated_at:new Date().toISOString()}).eq("id",id).select("id").single()
             :await sb.from("cases").insert({data}).select("id").single();
@@ -643,7 +670,7 @@ else $("#lgMsg").textContent="สมัครแล้ว แต่ระบบ�
 async function loadQuiz(){if(!sb||!user){quizSets=[];buildDecks();renderNav();reset();return}
 const {data,error}=await sb.from("quiz_sets").select("id,ward,title,items,created_at").order("created_at");
 if(error){say("โหลดข้อสอบไม่ได้: "+error.message);return}
-quizSets=data||[];buildDecks();renderNav();reset();renderQuizList()}
+quizSets=data||[];buildDecks();renderNav();reset();renderQuizList();renderNL2()}
 // รับได้ทั้งรูปแบบใหม่ {set, ward, items:[...]} และรูปแบบเก่า (รายการข้อที่มี n,s,t,q,a,o,k)
 function normalizeQuiz(j){const old=x=>({type:x.o?"mcq":"flash",id:x.n,sub:x.s,topic:x.t,q:x.q,options:x.o||undefined,answer:x.k,answerText:x.a,
 explain:[x.e,x.h].filter(Boolean).join("\n"),repeat:x.r,note:x.w,gen:!!x.o});
@@ -667,11 +694,115 @@ const row={ward:$("#qzWard").value,title:$("#qzTitle").value.trim()||"ชุด�
 const {error}=await sb.from("quiz_sets").insert(row);
 if(error){say("นำเข้าไม่สำเร็จ: "+error.message);b.disabled=false;b.textContent="นำเข้า";return}
 qzPending=null;$("#qzPrev").innerHTML="";st.ward=row.ward;await loadQuiz();say("นำเข้า "+row.items.length+" ข้อแล้ว")}});
-function renderQuizList(){$("#qzBox").hidden=!isAdmin;$("#qzCount").textContent=quizSets.length?quizSets.length+" ชุด":"";
-$("#qzList").innerHTML=quizSets.length?quizSets.map(q=>`<div class="lrow"><span style="flex:1;padding:10px 0"><b>${esc(q.title)}</b> <span class="mute">${esc(q.ward)} · ${(q.items||[]).length} ข้อ</span></span><button class="sm" data-qdel="${q.id}">ลบชุด</button></div>`).join(""):`<p class="mute">ยังไม่มีชุดข้อสอบ</p>`}
+function renderQuizList(){$("#qzBox").hidden=!isAdmin;const qs=quizSets.filter(q=>q.ward!==NL2);$("#qzCount").textContent=qs.length?qs.length+" ชุด":"";
+$("#qzList").innerHTML=qs.length?qs.map(q=>`<div class="lrow"><span style="flex:1;padding:10px 0"><b>${esc(q.title)}</b> <span class="mute">${esc(q.ward)} · ${(q.items||[]).length} ข้อ</span></span><button class="sm" data-qdel="${q.id}">ลบชุด</button></div>`).join(""):`<p class="mute">ยังไม่มีชุดข้อสอบ</p>`}
 $("#qzList").addEventListener("click",async e=>{const b=e.target.closest("[data-qdel]");if(!b)return;
 if(b.textContent!=="ยืนยันลบ"){b.textContent="ยืนยันลบ";return}
 const {error}=await sb.from("quiz_sets").delete().eq("id",b.dataset.qdel);if(error){say("ลบไม่สำเร็จ: "+error.message);return}loadQuiz()});
+
+// ---------- NL2: เลือกไฟล์ → เลือก Mode → ทำข้อสอบ → สรุปผล (ความคืบหน้าเก็บใน settings ซิงก์ทุกเครื่อง)
+const NV={view:"home",set:null,mode:"mcq",exam:false,wrongOnly:false,run:null,flip:false,match:null,sel:null};
+const nlSets=()=>quizSets.filter(q=>q.ward===NL2);
+const nlItems=s=>(s.items||[]).map((it,ix)=>({...it,_k:String(it.id??ix)})).filter(it=>it.type==="mcq"||it.type==="flash");
+const nlData=()=>{SET.nl2=SET.nl2||{};const d=SET.nl2;d.prog=d.prog||{};d.hist=d.hist||{};d.wrong=d.wrong||{};return d};
+const nlAns=it=>it.answerText!=null?it.answerText:(it.options&&typeof it.answer==="number"?it.options[it.answer]:String(it.answer??""));
+const nlSet=()=>nlSets().find(s=>s.id===NV.set);
+const nlMode={flash:"Flashcard",mcq:"MCQ",match:"จับคู่"};
+let nlSaveT;function nlSave(){if(!user)return;clearTimeout(nlSaveT);nlSaveT=setTimeout(()=>saveSet(),700)}
+const mmss=sec=>{sec=Math.max(0,Math.round(sec));const h=sec/3600|0,m=(sec%3600)/60|0,s=sec%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
+const nlTime=()=>{const r=NV.run;return r?(r.elapsed||0)+(r.t0?(Date.now()-r.t0)/1000:0):0};
+function nlPause(){const r=NV.run;if(r&&r.t0){r.elapsed=nlTime();r.t0=null;const p=nlData().prog[NV.set];if(p)p.elapsed=r.elapsed;nlSave()}}
+setInterval(()=>{const t=$("#nlTimer");if(t&&NV.view==="play")t.textContent=mmss(nlTime())},1000);
+function renderNL2(){if(!$("#nl2"))return;const d=nlData(),el=$("#nl2");$("#nlBox").hidden=!(isAdmin&&NV.view==="home");renderNlList();
+if(NV.view!=="home"&&!nlSet()){NV.view="home"}
+if(NV.view==="home"){const sets=nlSets();
+el.innerHTML=`<h2>NL2</h2><p class="mute">เลือกไฟล์ข้อสอบ</p>`+(sets.length?`<div class="nlfiles">${sets.map((s,n)=>{const it=nlItems(s),p=d.prog[s.id],h=(d.hist[s.id]||[]).slice(-1)[0],tp=[...new Set(it.map(x=>x.sub).filter(Boolean))];
+return`<button class="nlfile" data-nlset="${s.id}"><span class="nln">${n+1}.</span><span class="nlt"><b>${esc(s.title)}</b><span class="mute">${it.length} ข้อ${tp.length?" · "+tp.length+" หัวข้อ":""}</span></span><span class="nlb">${p?`<span class="tag w">ทำค้าง ข้อ ${p.i+1}/${p.order.length}</span>`:""}${h?`<span class="tag g">ล่าสุด ${Math.round(h.score/h.total*100)}%</span>`:""}</span></button>`}).join("")}</div>`:`<p class="mute">ยังไม่มีไฟล์ข้อสอบ${isAdmin?" นำเข้าได้ที่กล่องด้านล่าง":""}</p>`);return}
+const s=nlSet(),items=nlItems(s),p=d.prog[s.id],w=d.wrong[s.id]||{};
+const head=(sub,back)=>`<div class="nlhead"><button class="sm" data-nlback="${back}" aria-label="ย้อนกลับ">←</button><div><h2>${esc(s.title)}</h2>${sub?`<span class="mute">${sub}</span>`:""}</div></div>`;
+if(NV.view==="mode"){const wn=items.filter(x=>w[x._k]).length,hist=(d.hist[s.id]||[]).slice().reverse();
+el.innerHTML=head(`${items.length} ข้อ`,"home")+`<div class="lab"><span class="rl">Mode</span><div class="chips">${Object.entries(nlMode).map(([k,l])=>`<button class="chip ${NV.mode===k?"on":""}" data-nlmode="${k}">${l}</button>`).join("")}<span class="vsep" aria-hidden="true"></span><button class="chip ${NV.wrongOnly?"on":""}" data-nlopt="wrongOnly">เฉพาะข้อที่เคยผิด <small>${wn}</small></button>${NV.mode==="mcq"?`<button class="chip ${NV.exam?"on":""}" data-nlopt="exam">โหมดสอบจริง</button>`:""}</div></div>
+${NV.mode==="mcq"&&NV.exam?`<p class="note">โหมดสอบจริง: ไม่เฉลยระหว่างทำ มีจับเวลา เปลี่ยนคำตอบได้จนกว่าจะกด “ส่งคำตอบ”</p>`:""}
+<div class="nlstart">${p?`<button class="pri big" data-nlgo="resume">ทำต่อ ข้อ ${p.i+1}/${p.order.length}<small>${nlMode[p.mode]}${p.exam?" · สอบจริง":""}</small></button>`:""}<button class="${p?"":"pri "}big" data-nlgo="start">START${p?"<small>เริ่มใหม่</small>":""}</button></div>
+${hist.length?`<div class="card"><h3>ประวัติคะแนน</h3>${nlHist(hist)}</div>`:""}`;return}
+if(NV.view==="play"){const r=NV.run,byK=Object.fromEntries(items.map(x=>[x._k,x]));
+if(r.mode==="match"){const m=NV.match;
+el.innerHTML=head("จับคู่","mode")+(!m.p.length?`<p class="mute">ไฟล์นี้ไม่มีข้อสั้นพอสำหรับจับคู่</p>`:m.done.length>=m.p.length?`<div class="card"><h3>จับคู่ครบแล้ว</h3><button class="pri" data-nlgo="match">รอบใหม่</button></div>`:
+`<div class="card"><p class="mute">แตะคำถามทางซ้าย แล้วแตะคำตอบที่คู่กันทางขวา (${m.done.length}/${m.p.length})</p><div class="match"><div>${m.l.map(([k,x])=>`<button class="ml ${m.done.includes(k)?"done":""} ${NV.sel===k?"sel":""}" data-nlml="${k}">${esc(x)}</button>`).join("")}</div><div>${m.r.map(([k,x])=>`<button class="mr ${m.done.includes(k)?"done":""}" data-nlmr="${k}">${esc(x)}</button>`).join("")}</div></div></div>`);return}
+const it=byK[r.order[r.i]],n=r.order.length,last=r.i>=n-1;
+if(!it){NV.view="mode";renderNL2();return}
+const top=`<div class="nlhead"><button class="sm" data-nlback="mode" aria-label="ย้อนกลับ">←</button><div><h2>ข้อ ${r.i+1}/${n}</h2><span class="mute">${esc(s.title)} · ${nlMode[r.mode]}${r.exam?" · สอบจริง":""}</span></div>${r.exam?`<span class="nltimer" id="nlTimer">${mmss(nlTime())}</span>`:""}</div><div class="bar"><i style="width:${(r.i+1)/n*100}%"></i></div>`;
+if(r.mode==="flash"){el.innerHTML=top+`<div class="flash ${NV.flip?"back":""}" data-nlflip="1" tabindex="0" role="button" aria-label="พลิกการ์ด"><div>${NV.flip?`<small>คำตอบ</small><div class="ans">${esc(nlAns(it))}</div>${esc(it.explain||"")}`:`<small>${esc(it.sub||it.topic||"")} · แตะเพื่อพลิก</small>${esc(it.q)}`}</div></div>
+<div class="row nlnav"><button data-nlstep="-1" ${r.i?"":"disabled"}>ก่อนหน้า</button><button class="pri" data-nlstep="1">${last?"จบ":"ถัดไป"}</button></div>`;return}
+const a=r.ans[it._k],shown=!r.exam&&a!==undefined;
+el.innerHTML=top+`<div class="card"><div>${it.sub?`<span class="tag">${esc(it.sub)}</span>`:""}${it.topic&&it.topic!==it.sub?`<span class="tag">${esc(it.topic)}</span>`:""}${w[it._k]&&!r.exam?`<span class="tag w">เคยผิด</span>`:""}</div>
+<div class="qt">${esc(it.q)}</div>${(it.options||[]).map((o,j)=>`<button class="opt ${shown?(j===it.answer?"ok":j===a?"bad":""):r.exam&&j===a?"picked":""}" data-nlo="${j}"><b>${"ABCDEFGH"[j]}</b>${esc(o)}</button>`).join("")}</div>
+${shown?`<div class="card nlans"><h3>${a===it.answer?"ถูกต้อง ✓":"ยังไม่ใช่"}</h3><p><b>เฉลย:</b> ${esc(nlAns(it))}</p>${it.explain?`<p style="white-space:pre-line">${esc(it.explain)}</p>`:""}${it.note?`<p class="mute">หมายเหตุ: ${esc(it.note)}</p>`:""}</div>`:""}
+<div class="row nlnav"><button data-nlstep="-1" ${r.i?"":"disabled"}>ก่อนหน้า</button>${last?`<button class="pri" data-nlgo="finish">${r.exam?"ส่งคำตอบ":"ดูสรุปผล"}</button>`:`<button class="pri" data-nlstep="1">${r.exam||a!==undefined?"ถัดไป":"ข้าม"}</button>`}</div>
+${r.exam?`<p class="mute">ตอบแล้ว ${Object.keys(r.ans).length}/${n} ข้อ</p>`:""}`;return}
+if(NV.view==="result"){const h=NV.result,pct=Math.round(h.score/h.total*100),hist=(d.hist[s.id]||[]).slice().reverse();
+el.innerHTML=head("สรุปผล + วิเคราะห์","mode")+`<div class="card nlscore"><div><b>${h.score}/${h.total}</b><span>คะแนน</span></div><div><b>${pct}%</b><span>ถูก</span></div>${h.secs?`<div><b>${mmss(h.secs)}</b><span>เวลา</span></div>`:""}</div>
+${Object.keys(h.topics).length?`<div class="card"><h3>คะแนนแยกตามหัวข้อ</h3><div class="nltopics">${Object.entries(h.topics).sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1]).map(([t,[c,n]])=>`<div><span>${esc(t)}</span><i><em style="width:${c/n*100}%" class="${c/n<.5?"lo":c/n<.75?"mid":""}"></em></i><b>${c}/${n} · ${Math.round(c/n*100)}%</b></div>`).join("")}</div><p class="mute">เรียงจากหัวข้อที่ได้คะแนนน้อยสุด</p></div>`:""}
+${h.review?`<details class="card"><summary><b>ดูเฉลยทุกข้อ</b></summary>${h.review.map((x,j)=>`<div class="nlrev ${x.ok?"":"bad"}"><b>${j+1}. ${esc(x.q)}</b><p>คำตอบของคุณ: ${esc(x.mine||"ไม่ได้ตอบ")} ${x.ok?"✓":"✗"}</p>${x.ok?"":`<p>เฉลย: ${esc(x.ans)}</p>`}${x.ex?`<p class="mute" style="white-space:pre-line">${esc(x.ex)}</p>`:""}</div>`).join("")}</details>`:""}
+<div class="card"><h3>ประวัติคะแนนทุกรอบ</h3>${nlHist(hist)}</div>
+<div class="row"><button class="pri" data-nlback="mode">ทำอีกครั้ง</button><button data-nlback="home">กลับหน้ารวมไฟล์</button></div>`}}
+function nlHist(hist){return`<div class="nlhist">${hist.slice(0,20).map(h=>{const dt=new Date(h.date),pct=Math.round(h.score/h.total*100);return`<div><span>${String(dt.getDate()).padStart(2,"0")}/${String(dt.getMonth()+1).padStart(2,"0")}/${dt.getFullYear()} ${String(dt.getHours()).padStart(2,"0")}:${String(dt.getMinutes()).padStart(2,"0")}</span><span class="mute">${esc(h.mode)}${h.secs?" · "+mmss(h.secs):""}</span><i><em style="width:${pct}%"></em></i><b>${h.score}/${h.total} · ${pct}%</b></div>`}).join("")}</div>`}
+function nlStart(resume){const s=nlSet(),d=nlData();
+if(NV.mode==="match"&&!resume){const pool=shuffle(nlItems(s).filter(q=>nlAns(q).length<=60&&q.q.length<=90)).slice(0,5);
+NV.match={p:pool,l:shuffle(pool.map((q,k)=>[k,q.q])),r:shuffle(pool.map((q,k)=>[k,nlAns(q)])),done:[]};NV.sel=null;NV.run={mode:"match"};NV.view="play";renderNL2();return}
+if(resume){const p=d.prog[s.id];NV.run={...p,ans:{...p.ans},t0:p.exam?Date.now():null};NV.mode=p.mode;NV.exam=p.exam}
+else{let it=nlItems(s);if(NV.mode==="mcq")it=it.filter(q=>q.options&&q.options.length);const w=d.wrong[s.id]||{};if(NV.wrongOnly)it=it.filter(q=>w[q._k]);
+if(!it.length){say(NV.wrongOnly?"ยังไม่มีข้อที่เคยผิดในไฟล์นี้":"ไม่มีข้อสำหรับโหมดนี้");return}
+const exam=NV.mode==="mcq"&&NV.exam;NV.run={mode:NV.mode,exam,order:it.map(q=>q._k),i:0,ans:{},elapsed:0,t0:exam?Date.now():null};
+d.prog[s.id]={mode:NV.run.mode,exam,order:NV.run.order,i:0,ans:{},elapsed:0};nlSave()}
+NV.flip=false;NV.view="play";renderNL2()}
+function nlSync(){const r=NV.run,p=nlData().prog[NV.set];if(!p||r.mode==="match")return;p.i=r.i;p.ans=r.ans;p.elapsed=nlTime();nlSave()}
+function nlFinish(){const s=nlSet(),d=nlData(),r=NV.run,items=nlItems(s),byK=Object.fromEntries(items.map(x=>[x._k,x]));
+const w=d.wrong[s.id]=d.wrong[s.id]||{},topics={};let score=0;const review=[];
+r.order.forEach(k=>{const it=byK[k];if(!it)return;const a=r.ans[k],ok=a===it.answer;if(ok){score++;delete w[k]}else if(a!==undefined||r.exam)w[k]=1;
+const t=it.sub||it.topic||"ทั่วไป";topics[t]=topics[t]||[0,0];topics[t][1]++;if(ok)topics[t][0]++;
+if(r.exam)review.push({q:it.q,mine:a!==undefined&&it.options?it.options[a]:"",ans:nlAns(it),ok,ex:it.explain||""})});
+const h={date:new Date().toISOString(),mode:r.exam?"สอบจริง":NV.wrongOnly?"ฝึก (ข้อที่เคยผิด)":"ฝึก",score,total:r.order.length,secs:r.exam?Math.round(nlTime()):0,topics};
+(d.hist[s.id]=d.hist[s.id]||[]).push(h);if(d.hist[s.id].length>50)d.hist[s.id].shift();delete d.prog[s.id];nlSave();
+NV.result={...h,review:r.exam?review:null};NV.run=null;NV.view="result";renderNL2();scrollTo({top:0})}
+$("#nl2").addEventListener("click",e=>{const b=e.target.closest("[data-nlset],[data-nlback],[data-nlmode],[data-nlopt],[data-nlgo],[data-nlstep],[data-nlo],[data-nlflip],[data-nlml],[data-nlmr]");if(!b)return;const d=b.dataset;
+if(d.nlset){NV.set=d.nlset;NV.view="mode";NV.wrongOnly=false;renderNL2();scrollTo({top:0});return}
+if(d.nlback){if(NV.view==="play")nlPause();if(d.nlback==="home")NV.set=null;NV.view=d.nlback;renderNL2();return}
+if(d.nlmode){NV.mode=d.nlmode;if(NV.mode!=="mcq")NV.exam=false;renderNL2();return}
+if(d.nlopt){NV[d.nlopt]=!NV[d.nlopt];renderNL2();return}
+if(d.nlgo==="start"||d.nlgo==="match"){nlStart(false);return}
+if(d.nlgo==="resume"){nlStart(true);return}
+if(d.nlgo==="finish"){nlPause();nlFinish();return}
+const r=NV.run;if(!r)return;
+if(d.nlflip){NV.flip=!NV.flip;renderNL2();return}
+if(d.nlstep){const n=+d.nlstep;if(r.mode==="flash"&&n>0&&r.i>=r.order.length-1){delete nlData().prog[NV.set];nlSave();NV.view="mode";renderNL2();say("จบชุด Flashcard แล้ว");return}
+r.i=Math.max(0,Math.min(r.order.length-1,r.i+n));NV.flip=false;nlSync();renderNL2();scrollTo({top:$("#nl2").offsetTop-10});return}
+if(d.nlo!==undefined){const k=r.order[r.i],j=+d.nlo;if(!r.exam&&r.ans[k]!==undefined)return;r.ans[k]=j;
+if(!r.exam){const it=nlItems(nlSet()).find(x=>x._k===k),w=nlData().wrong[NV.set]=nlData().wrong[NV.set]||{};if(j===it.answer)delete w[k];else w[k]=1}
+nlSync();renderNL2();return}
+if(d.nlml!==undefined){NV.sel=+d.nlml;renderNL2();return}
+if(d.nlmr!==undefined&&NV.sel!==null){if(+d.nlmr===NV.sel){NV.match.done.push(NV.sel);NV.sel=null;renderNL2()}else{b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),500)}}});
+$("#nl2").addEventListener("keydown",e=>{if(e.target.dataset&&e.target.dataset.nlflip&&(e.key==="Enter"||e.key===" ")){e.preventDefault();NV.flip=!NV.flip;renderNL2()}});
+addEventListener("hashchange",()=>{if(location.hash!=="#nl2"&&NV.view==="play")nlPause()});
+// จัดการไฟล์ข้อสอบ NL2 (admin)
+let nlPending=null;
+$("#nlFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+try{nlPending=normalizeQuiz(JSON.parse(await f.text()))}catch(err){say("อ่านไฟล์ไม่ได้: "+err.message);return}
+const tp=[...new Set(nlPending.items.map(x=>x.sub).filter(Boolean))];
+$("#nlPrev").innerHTML=`<div class="lform"><b>${nlPending.items.length} ข้อ</b> <span class="mute">${tp.length} หัวข้อ${tp.length?": "+esc(tp.slice(0,8).join(", "))+(tp.length>8?" …":""):""}</span>
+<div style="margin-top:8px"><label for="nlTitle">ชื่อไฟล์</label><input id="nlTitle" value="${esc(nlPending.title)}"></div>
+<div class="row" style="margin-top:10px"><button class="pri sm" id="nlOk">นำเข้า</button><button class="sm" id="nlNo">ยกเลิก</button></div></div>`});
+$("#nlPrev").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+if(b.id==="nlNo"){nlPending=null;$("#nlPrev").innerHTML="";return}
+if(b.id==="nlOk"&&nlPending){b.disabled=true;b.textContent="กำลังนำเข้า...";
+const {error}=await sb.from("quiz_sets").insert({ward:NL2,title:$("#nlTitle").value.trim()||"ไฟล์ข้อสอบ",items:nlPending.items});
+if(error){say("นำเข้าไม่สำเร็จ: "+error.message);b.disabled=false;b.textContent="นำเข้า";return}
+const n=nlPending.items.length;nlPending=null;$("#nlPrev").innerHTML="";await loadQuiz();say("นำเข้า "+n+" ข้อแล้ว")}});
+function renderNlList(){const sets=nlSets();$("#nlCount").textContent=sets.length?sets.length+" ไฟล์":"";
+$("#nlList").innerHTML=sets.length?sets.map(q=>`<div class="lrow"><span style="flex:1;padding:10px 0"><b>${esc(q.title)}</b> <span class="mute">${(q.items||[]).length} ข้อ</span></span><button class="sm" data-nldel="${q.id}">ลบไฟล์</button></div>`).join(""):`<p class="mute">ยังไม่มีไฟล์</p>`}
+$("#nlList").addEventListener("click",async e=>{const b=e.target.closest("[data-nldel]");if(!b)return;
+if(b.textContent!=="ยืนยันลบ"){b.textContent="ยืนยันลบ";return}
+const {error}=await sb.from("quiz_sets").delete().eq("id",b.dataset.nldel);if(error){say("ลบไม่สำเร็จ: "+error.message);return}loadQuiz()});
 
 // ---------- การตั้งค่ากลาง (admin เปิด/ปิดสิ่งที่ผู้ใช้ทั่วไปเห็น)
 async function loadConfig(){if(!sb||!user){CFG={hide:{}};return}
