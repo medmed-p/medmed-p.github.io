@@ -155,6 +155,8 @@ button.big small{font-size:13px;font-family:"IBM Plex Sans Thai",sans-serif;opac
 .meqstem{border-inline-start:4px solid var(--acc)}.meqstem p{margin:6px 0}
 .ordl li{padding:4px 0}.ordl li.ok{color:var(--ok)}.ordl li.bad{color:var(--bad)}
 .mrow{padding:8px 0;border-top:1px solid var(--line)}.mrow>span{display:block;margin-bottom:6px}.mrow.ok>span{color:var(--ok)}.mrow.bad>span{color:var(--bad)}.mrow small{color:var(--bad)}
+.bml{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--blue);color:#fff;text-decoration:none;font-weight:600;cursor:grab}.steps li{margin:6px 0}
+.sug{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.sug:empty{display:none}.sug>.mute{width:100%;font-size:13px}.sug .chip{text-align:left;font-size:13px;line-height:1.35}
 .nlrev{border-top:1px solid var(--line);padding:10px 0}.nlrev p{margin:4px 0}.nlrev.bad b{color:var(--bad)}
 @media(max-width:600px){.nlhist div{grid-template-columns:1fr auto}.nlhist i,.nlhist .mute{display:none}.nlb{max-width:40%}}
 [hidden]{display:none!important}
@@ -223,7 +225,7 @@ button.big small{font-size:13px;font-family:"IBM Plex Sans Thai",sans-serif;opac
 <div><label for="cat">Category</label><input id="cat" list="dl-cat"></div>
 <div><label for="cx">Complexity of case</label><input id="cx" list="dl-cx"></div>
 <div><label for="dx">การวินิจฉัย</label><input id="dx" list="dl-dx"></div>
-<div><label for="icd">ICD-10</label><input id="icd" list="dl-icd" autocapitalize="characters"></div>
+<div><label for="icd">ICD-10</label><input id="icd" list="dl-icd" autocapitalize="characters"><div id="icdSug" class="sug" aria-live="polite"></div></div>
 <div><label for="adv">อาจารย์ที่ปรึกษา</label><input id="adv" list="dl-adv"></div>
 </div>
 <div style="margin-top:12px"><label for="detail">รายละเอียด/ข้อมูล</label><textarea id="detail" rows="4"></textarea></div>
@@ -240,6 +242,11 @@ button.big small{font-size:13px;font-family:"IBM Plex Sans Thai",sans-serif;opac
 <div id="list"></div>
 <div class="row" style="margin-top:16px"><button id="csv">คัดลอกเป็น CSV (Excel/Sheets)</button><button id="bak">คัดลอกสำรอง</button><button id="imp">นำเข้าข้อมูลสำรอง</button><span class="mute" id="msg" role="status"></span></div>
 <textarea id="impBox" rows="4" hidden placeholder="วางข้อมูลสำรอง แล้วกดนำเข้าอีกครั้ง"></textarea>
+<details class="card" id="autoBox"><summary><b>กรอก SMART อัตโนมัติ</b> <span class="mute">ตั้งค่าครั้งแรก</span></summary>
+<ol class="steps"><li><b>คอม:</b> เปิดแถบบุ๊กมาร์ก (Ctrl+Shift+B / ⌘+Shift+B) แล้ว<b>ลากปุ่มนี้</b>ไปวางบนแถบบุ๊กมาร์ก: <a class="bml" id="bmLink" href="#">MedMed → SMART</a></li>
+<li><b>iPad/มือถือ:</b> กด <button class="sm" id="bmCopy" type="button">คัดลอกโค้ด</button> แล้วบุ๊กมาร์กหน้าไหนก็ได้ จากนั้นแก้บุ๊กมาร์กนั้น ตั้งชื่อ MedMed → SMART แล้ววางโค้ดแทนช่อง URL</li></ol>
+<p><b>วิธีใช้:</b> ในเคส กด <b>SMART</b> → <b>คัดลอกไปกรอกอัตโนมัติ</b> → ไปหน้า SMART กด <b>เพิ่ม</b> ให้ฟอร์มเปิด → กดบุ๊กมาร์ก <b>MedMed → SMART</b> (ถ้าถามสิทธิ์อ่านคลิปบอร์ด กดอนุญาต) → ตรวจทุกช่อง แล้วกดบันทึกเอง</p>
+<p class="mute">ระบบไม่กดบันทึกให้ และไม่ส่งข้อมูลไปที่อื่น ถ้ามีช่องที่ขึ้น ❌ ให้กรอกเอง แล้วแคปหน้าจอผลมาให้แก้ได้</p></details>
 <details class="card" id="sheetBox"><summary><b>เชื่อม Google Sheet</b> <span class="mute" id="sheetState"></span></summary>
 <div class="grid2" style="margin-top:10px">
 <div><label for="shUrl">ลิงก์ Apps Script (Web app URL)</label><input id="shUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"></div>
@@ -502,7 +509,7 @@ if(t==="c")el.checked=c?!!c[k]:k==="logbook";else if(t==="d")el.value=dmy(v);els
 if(c&&c.ward&&!WARDS.includes(c.ward))$("#ward").insertAdjacentHTML("beforeend",`<option>${esc(c.ward)}</option>`);
 $("#ward").value=(c?c.ward:WARDS.includes(last.ward)?last.ward:WARDS[0])||WARDS[0];setupChoice("adv",advFor($("#ward").value));setVal("adv",c?c.adv:"");$("#bed").value=c?c.bed||"":"";if(!c)fillRot();
 if(!c){const n=new Date(),today=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;$("#cStart").value=dmy(today)}
-$("#fTitle").textContent=c?"แก้ไขเคส":"เพิ่มเคส";$("#fSave").textContent=c?"บันทึกการแก้ไข":"บันทึกเคส";
+icdReset(c);$("#fTitle").textContent=c?"แก้ไขเคส":"เพิ่มเคส";$("#fSave").textContent=c?"บันทึกการแก้ไข":"บันทึกเคส";
 $("#f").scrollIntoView({behavior:"smooth",block:"start"})}
 // เลือกวอร์ดแล้วเติมรายวิชา สถานที่ และวันที่ปฏิบัติของวอร์ดนั้นให้อัตโนมัติ
 // ตารางวันที่แยกตามชั้นปี (เพิ่มชั้นปีหรือแก้รายชื่อวอร์ดของแต่ละปีได้ที่ YEAR_WARDS)
@@ -537,7 +544,7 @@ function card(c){const m=missing(c);return`<div class="item ${c.dc&&!isOPD(c)?"d
 <div class="acts"><button class="ib ed" data-e="${c.id}" aria-label="แก้ไข">แก้</button>${isOPD(c)?"":c.dc?`<button class="ib un" data-dc="${c.id}" aria-label="ย้ายกลับเป็น active">↺</button>`:`<button class="ib d" data-dc="${c.id}">D/C</button>`}<button class="ib lb" data-s="${c.id}" aria-label="เตรียมกรอก SMART">SMART${c.smart?"":`<i class="dot"></i>`}</button></div></div>
 <div>${c.smart?`<span class="tag g">กรอก SMART แล้ว</span>`:""}${m.length?`<span class="tag w">ยังขาด: ${esc(m.join(", "))}</span>`:""}${c.epa?`<span class="tag">ขอ EPA</span>`:""}</div>
 ${openSmart===c.id?`<div class="smart"><p class="mute" style="margin-bottom:6px">เรียงตามลำดับช่องในฟอร์ม SMART แตะ “คัดลอก” แล้ววางทีละช่อง</p>${F.map((f,n)=>`<div><span>${esc(f[1])}</span><p>${esc(val(c,f))||"—"}</p>${f[3]==="c"?"<i></i>":`<button class="sm" data-cp="${c.id}:${n}">คัดลอก</button>`}</div>`).join("")}
-<div class="row" style="margin-top:8px"><button class="sm" data-all="${c.id}">คัดลอกทั้งหมด</button><button class="sm pri" data-t="${c.id}">${c.smart?"ทำเป็นยังไม่กรอก":"กรอก SMART แล้ว ✓"}</button><button class="sm" data-x="${c.id}">ลบเคส</button></div></div>`:""}
+<div class="row" style="margin-top:8px"><button class="sm pri" data-auto="${c.id}">คัดลอกไปกรอกอัตโนมัติ</button><button class="sm" data-all="${c.id}">คัดลอกทั้งหมด</button><button class="sm pri" data-t="${c.id}">${c.smart?"ทำเป็นยังไม่กรอก":"กรอก SMART แล้ว ✓"}</button><button class="sm" data-x="${c.id}">ลบเคส</button></div></div>`:""}
 </div>`}
 function renderLog(){renderLists();
 const q=$("#q").value.trim().toLowerCase(),sj=$("#qWard").value,sm=$("#qSmart").value,so=$("#qSort").value;
@@ -561,6 +568,7 @@ if(d.dc){const c=find(d.dc);const was=c.cEnd;c.dc=!c.dc;if(c.dc&&!c.cEnd)c.cEnd=
 if(d.e){const c=find(d.e);editId=c.id;openForm(c)}
 if(d.x){if(b.textContent!=="ยืนยันลบ"){b.textContent="ยืนยันลบ";return}b.disabled=true;if(await delCase(d.x))cases=cases.filter(c=>c.id!=d.x);renderLog()}
 if(d.cp){const[id,n]=d.cp.split(":"),c=find(id);b.textContent=await copy(val(c,F[+n]))?"คัดลอกแล้ว":"คัดลอกไม่ได้";setTimeout(()=>{b.textContent="คัดลอก"},1200)}
+if(d.auto){const c=find(d.auto);b.textContent=await copy(smartPayload(c))?"คัดลอกแล้ว ✓":"คัดลอกไม่ได้";if(b.textContent.includes("✓"))say("คัดลอกแล้ว ไปหน้า SMART กด เพิ่ม แล้วกดบุ๊กมาร์ก MedMed → SMART");setTimeout(()=>{b.textContent="คัดลอกไปกรอกอัตโนมัติ"},2000)}
 if(d.all){const c=find(d.all);b.textContent=await copy(F.map(f=>f[1]+": "+val(c,f)).join("\n"))?"คัดลอกแล้ว":"คัดลอกไม่ได้"}});
 $("#q").addEventListener("input",renderLog);$("#qWard").addEventListener("change",renderLog);$("#qSmart").addEventListener("change",renderLog);$("#qSort").addEventListener("change",renderLog);
 $("#csv").addEventListener("click",async()=>{const h=["วอร์ด","เตียง","สถานะ",...F.map(f=>f[1]),"กรอก SMART แล้ว"],cell=v=>`"${String(v??"").replace(/"/g,'""')}"`;
@@ -950,6 +958,75 @@ importWard:w=>`<div><label for="qfWard">วอร์ด</label><select id="qfWar
 afterImport:w=>{st.ward=w}});
 function renderNL2(){FLOWS.nl2&&FLOWS.nl2.render();FLOWS.qz&&FLOWS.qz.render()}
 
+// ---------- พิมพ์การวินิจฉัย → หา ICD-10 ให้ + คัดลอกการวินิจฉัยไปช่องรายละเอียด
+// รหัสค้นจาก ICD-10-CM ของ NLM (ฟรี) แล้วตัดเหลือ 4 หลักแบบ ICD-10 (WHO) เช่น K35.80 → K35.8
+let icdAuto=false,detPrev="",icdT,icdQ=0;
+const icdShort=c=>String(c).replace(/^([A-Z]\d\d\.\d)\w*$/,"$1");
+const wnorm=t=>String(t||"").toLowerCase().replace(/[^a-z0-9\u0E00-\u0E7F]+/g," ").trim();
+function icdReset(c){icdAuto=false;clearTimeout(icdT);icdQ++;detPrev=c?(c.detail===c.dx?c.dx||"":null):"";$("#icdSug").innerHTML=""}
+async function icdLookup(dx){const box=$("#icdSug"),icdEl=$("#icd");if(wnorm(dx).length<3){box.innerHTML="";return}
+const canSet=!icdEl.value.trim()||icdAuto,hist=cases.find(c=>c.icd&&wnorm(c.dx)===wnorm(dx)),eng=/[a-z]/i.test(dx);
+if(hist&&canSet){icdEl.value=hist.icd;icdAuto=true}
+const q=++icdQ;let res=[];
+if(eng){box.innerHTML=`<span class="mute">กำลังหา ICD-10…</span>`;try{const r=await fetch("https://clinicaltables.nlm.nih.gov/api/icd10cm/v3/search?sf=code,name&maxList=20&terms="+encodeURIComponent(dx));const j=await r.json();res=j[3]||[]}catch(e){}}
+if(q!==icdQ)return;
+const seen=new Set(hist?[hist.icd]:[]),list=hist?[[hist.icd,"เคยใช้กับ “"+hist.dx+"”"]]:[];
+res.forEach(([c,n])=>{const k=icdShort(c);if(!seen.has(k)){seen.add(k);list.push([k,n])}});
+if(!hist&&canSet){const ws=wnorm(dx).split(" "),best=list.filter(x=>ws.every(w=>wnorm(x[1]).includes(w))).sort((a,b)=>a[1].length-b[1].length)[0];
+if(best){icdEl.value=best[0];icdAuto=true}else if(icdAuto){icdEl.value="";icdAuto=false}}
+box.innerHTML=list.length?`<span class="mute">${icdAuto?"ใส่ ICD-10 ให้แล้ว ตรวจก่อนบันทึก · ":""}แตะเพื่อเปลี่ยน</span>`+list.slice(0,8).map(([c,n])=>`<button type="button" class="chip ${c===icdEl.value?"on":""}" data-icd="${esc(c)}"><b>${esc(c)}</b> ${esc(n)}</button>`).join("")
+:eng?`<span class="mute">ไม่พบ ICD-10 ที่ตรง ลองพิมพ์ชื่อโรคแบบอื่น</span>`:`<span class="mute">พิมพ์ชื่อโรคภาษาอังกฤษเพื่อหา ICD-10</span>`}
+$("#dx").addEventListener("input",()=>{const dx=$("#dx").value.trim(),det=$("#detail");
+if(detPrev!==null&&(!det.value.trim()||det.value===detPrev)){det.value=dx;detPrev=dx}
+clearTimeout(icdT);icdT=setTimeout(()=>icdLookup(dx),450)});
+$("#detail").addEventListener("input",()=>{if($("#detail").value!==detPrev&&$("#detail").value.trim())detPrev=null;else if(!$("#detail").value.trim())detPrev=""});
+$("#icd").addEventListener("input",()=>{icdAuto=false});
+$("#icdSug").addEventListener("click",e=>{const b=e.target.closest("[data-icd]");if(!b)return;$("#icd").value=b.dataset.icd;icdAuto=false;
+$("#icdSug").querySelectorAll("[data-icd]").forEach(x=>x.classList.toggle("on",x===b));const h=$("#icdSug .mute");if(h)h.textContent="เลือกแล้ว · แตะเพื่อเปลี่ยน"});
+// ---------- กรอก SMART อัตโนมัติ (bookmarklet อ่านข้อมูลเคสจากคลิปบอร์ด แล้วกรอกฟอร์ม SMART; ไม่กดบันทึกให้)
+const SMART_MAP=[["subj","DXEditor1","s"],["rStart","editnew_18_txtDateStart","d"],["rEnd","editnew_17_txtDateEnd","d"],["cStart","editnew_22_txtDate","d"],["cEnd","editnew_24_txtDate2","d"],["site","DXEditor23","s"],["ptype","DXEditor7","s"],["hn","DXEditor8","t"],["setting","DXEditor14","s"],["group","DXEditor9","s"],["cat","DXEditor15","s"],["cx","DXEditor16","s"],["dx","DXEditor11","a"],["icd","DXEditor10","a"],["detail","DXEditor3","t"],["adv","DXEditor5","s"],["logbook","DXEditor20","c"],["epa","DXEditor19","c"]];
+function smartPayload(c){const ov=(CFG&&CFG.optVals)||{};
+return"MEDMED1:"+JSON.stringify({hn:c.hn||"",f:SMART_MAP.map(([k,id,kind])=>{const f=F.find(x=>x[0]===k),t=c[k];let v=t;
+if(kind==="s"||kind==="a")v=(ov[k]&&t&&ov[k][t]!=null)?ov[k][t]:t;if(kind==="c")v=!!t;
+return[id,kind,v??"",kind==="c"||kind==="d"?"":(t||""),f?f[1]:k]})})}
+const BM_SRC=String.raw`(async()=>{
+const P="Content_gvData_DXPEForm_DXEFL_",TAG="MEDMED1:";
+const box=document.getElementById("mmBox")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"mmBox"}));
+box.style.cssText="position:fixed;top:10px;right:10px;z-index:2147483647;background:#fff;color:#111;border:2px solid #1f5f99;border-radius:12px;padding:12px 14px;width:min(380px,92vw);max-height:85vh;overflow:auto;font:14px/1.5 sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)";
+const show=h=>{box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="color:#1f5f99">MedMed → SMART</b><button id="mmX" style="border:0;background:none;font-size:20px;cursor:pointer">×</button></div>'+h;document.getElementById("mmX").onclick=()=>box.remove()};
+const E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+if(typeof ASPxClientControl==="undefined"){show("หน้านี้ไม่ใช่ฟอร์ม SMART");return}
+const col=ASPxClientControl.GetControlCollection(),G=n=>col.Get(P+n);
+if(!G("DXEditor1")){show("ยังไม่เห็นฟอร์มบันทึกผู้ป่วย<br>กดปุ่ม <b>เพิ่ม</b> ในหน้า SMART ให้ฟอร์มเปิดขึ้นก่อน แล้วกด bookmark นี้อีกครั้ง");return}
+let s="";try{s=await navigator.clipboard.readText()}catch(e){}
+if(!s||s.indexOf(TAG)!==0)s=prompt("วางข้อมูลเคสที่คัดลอกจาก MedMed")||"";
+s=s.trim();if(s.indexOf(TAG)!==0){show("ไม่พบข้อมูลจาก MedMed<br>กลับไปที่ MedMed เปิดเคส กด <b>SMART</b> แล้วกด <b>คัดลอกไปกรอกอัตโนมัติ</b>");return}
+let d;try{d=JSON.parse(s.slice(TAG.length))}catch(e){show("ข้อมูลไม่ครบ ลองคัดลอกจาก MedMed ใหม่");return}
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),N=x=>String(x??"").replace(/\s+/g," ").trim().toLowerCase();
+const rows=[];show("กำลังกรอก… <span id='mmP'></span>");
+for(const [name,kind,v,t,label] of d.f){const p=document.getElementById("mmP");if(p)p.textContent=label;
+let c=G(name),r="",ok=false;
+if(!c){rows.push([label,false,"ไม่พบช่องนี้ในฟอร์ม"]);continue}
+if(v===""||v==null){if(kind!=="c"){rows.push([label,null,"ไม่มีข้อมูลในเคส ข้ามไป"]);continue}}
+try{
+if(kind==="d"){const a=String(v).split("-").map(Number);if(c.SetDate)c.SetDate(new Date(a[0],a[1]-1,a[2]));else c.SetText(String(a[2]).padStart(2,"0")+"/"+String(a[1]).padStart(2,"0")+"/"+(a[0]+543));ok=true}
+else if(kind==="c"){if(c.SetChecked)c.SetChecked(!!v);else c.SetValue(!!v);ok=true}
+else if(c.GetItemCount){let i=-1;for(let k=0;k<8&&i<0;k++){c=G(name);const n=c.GetItemCount();
+for(let j=0;j<n;j++){const it=c.GetItem(j);if(String(it.value)===String(v)||N(it.text)===N(t)||N(it.text)===N(v)){i=j;break}}
+if(i<0&&n===0)await wait(500);else break}
+if(i>=0){c.SetSelectedIndex(i);ok=true}else if(c.SetText&&kind==="a"){c.SetText(t||v);ok=true;r="พิมพ์ลงช่อง (ไม่พบในรายการ)"}else r="ไม่พบตัวเลือก “"+(t||v)+"” ในรายการ SMART"}
+else{if(c.SetText)c.SetText(t||v);else c.SetValue(t||v);ok=true}
+if(ok&&kind!=="d"&&kind!=="c"&&c.RaiseValueChangedEvent){try{c.RaiseValueChangedEvent()}catch(e){}await wait(400)}
+if(ok){c=G(name);const shown=c.GetText?c.GetText():c.GetChecked?c.GetChecked():c.GetValue();r=r||("✓ "+(kind==="c"?(v?"เลือก":"ไม่เลือก"):shown))}
+}catch(e){ok=false;r="ผิดพลาด: "+e.message}
+rows.push([label,ok,r])}
+const bad=rows.filter(x=>x[1]===false).length;
+show('<p style="margin:0 0 8px">'+(bad?"กรอกแล้ว แต่มี <b style=\"color:#c0392b\">"+bad+" ช่อง</b>ที่ต้องกรอกเอง":"กรอกครบแล้ว")+" ตรวจทุกช่องก่อนกด <b>บันทึก</b> ใน SMART</p>"+
+'<table style="width:100%;border-collapse:collapse">'+rows.map(([l,ok,r])=>'<tr style="border-top:1px solid #ddd"><td style="padding:4px 6px 4px 0;vertical-align:top;white-space:nowrap">'+(ok?"✅":ok===null?"➖":"❌")+" "+E(l)+'</td><td style="padding:4px 0;color:'+(ok===false?"#c0392b":"#555")+'">'+E(r)+"</td></tr>").join("")+"</table>"+
+'<p style="margin:8px 0 0;color:#777;font-size:12px">เคส HN '+E(d.hn)+"</p>")
+})();`;
+(()=>{const href="javascript:"+encodeURIComponent(BM_SRC),a=$("#bmLink");if(a){a.href=href;a.addEventListener("click",e=>{e.preventDefault();say("ลากปุ่มนี้ไปวางบนแถบบุ๊กมาร์ก (ไม่ต้องกด)")})}
+const cb=$("#bmCopy");if(cb)cb.addEventListener("click",async()=>{cb.textContent=await copy(href)?"คัดลอกแล้ว ✓":"คัดลอกไม่ได้";setTimeout(()=>{cb.textContent="คัดลอกโค้ด"},1500)})})();
 // ---------- การตั้งค่ากลาง (admin เปิด/ปิดสิ่งที่ผู้ใช้ทั่วไปเห็น)
 async function loadConfig(){if(!sb||!user){CFG={hide:{}};return}
 const {data}=await sb.from("app_config").select("data").eq("id",1).maybeSingle();
