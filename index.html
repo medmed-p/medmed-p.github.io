@@ -157,6 +157,7 @@ button.big small{font-size:13px;font-family:"IBM Plex Sans Thai",sans-serif;opac
 .mrow{padding:8px 0;border-top:1px solid var(--line)}.mrow>span{display:block;margin-bottom:6px}.mrow.ok>span{color:var(--ok)}.mrow.bad>span{color:var(--bad)}.mrow small{color:var(--bad)}
 .bml{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--blue);color:#fff;text-decoration:none;font-weight:600;cursor:grab}.steps li{margin:6px 0}
 .sug{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.sug:empty{display:none}.sug>.mute{width:100%;font-size:13px}.sug .chip{text-align:left;font-size:13px;line-height:1.35}
+#f #ptype{display:none}#ptChips .chip{padding:10px 18px;font-size:15px}
 .nlrev{border-top:1px solid var(--line);padding:10px 0}.nlrev p{margin:4px 0}.nlrev.bad b{color:var(--bad)}
 @media(max-width:600px){.nlhist div{grid-template-columns:1fr auto}.nlhist i,.nlhist .mute{display:none}.nlb{max-width:40%}}
 [hidden]{display:none!important}
@@ -217,7 +218,7 @@ button.big small{font-size:13px;font-family:"IBM Plex Sans Thai",sans-serif;opac
 <fieldset><legend>ผู้ป่วย</legend><div class="grid2">
 <div><label for="bed">เตียง</label><input id="bed" autocomplete="off" placeholder="เช่น 9/2-8"></div>
 <div><label for="hn">HN No.</label><input id="hn" inputmode="numeric" autocomplete="off"></div>
-<div><label for="ptype">ประเภทผู้ป่วย</label><select id="ptype"><option>ผู้ป่วยใน</option><option>ผู้ป่วยนอก</option></select></div>
+<div><label for="ptype">ประเภทผู้ป่วย</label><select id="ptype"><option>ผู้ป่วยใน</option><option>ผู้ป่วยนอก</option></select><div id="ptChips" class="chips" role="radiogroup" aria-label="ประเภทผู้ป่วย"></div></div>
 <div><label for="cStart">วันที่เริ่มดูแล</label><input id="cStart" type="text" class="dt" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"></div>
 <div><label for="cEnd">วันที่สิ้นสุดการดูแล</label><input id="cEnd" type="text" class="dt" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"></div>
 <div><label for="setting">Clinical setting</label><input id="setting" list="dl-setting"></div>
@@ -433,7 +434,12 @@ if(opts&&opts.length){if(el.tagName!=="SELECT"){const n=document.createElement("
 el.innerHTML=`<option value="">— เลือก —</option>`+opts.map(o=>`<option>${esc(o)}</option>`).join("");setVal(k,cur)}
 else if(k==="ptype"){if(el.tagName!=="SELECT"){const n=document.createElement("select");n.id=k;el.replaceWith(n);el=n}el.innerHTML="<option>ผู้ป่วยใน</option><option>ผู้ป่วยนอก</option>";setVal(k,cur)}
 else if(el.tagName==="SELECT"){const n=document.createElement("input");n.id=k;n.setAttribute("list","dl-"+k);el.replaceWith(n);n.value=cur}}
-function setVal(k,v){const el=$("#"+k);if(el.tagName==="SELECT"&&v&&![...el.options].some(o=>o.value===v))el.insertAdjacentHTML("beforeend",`<option>${esc(v)}</option>`);el.value=v||""}
+function setVal(k,v){const el=$("#"+k);if(el.tagName==="SELECT"&&v&&![...el.options].some(o=>o.value===v))el.insertAdjacentHTML("beforeend",`<option>${esc(v)}</option>`);el.value=v||"";if(k==="ptype")ptChips()}
+// ประเภทผู้ป่วย: ปุ่มแตะเลือกแทน dropdown (select ยังอยู่แต่ซ่อนไว้)
+function ptChips(){const el=$("#ptype"),box=$("#ptChips");if(!el||!box)return;
+box.innerHTML=[...el.options].filter(o=>o.value).map(o=>`<button type="button" class="chip ${o.value===el.value?"on":""}" role="radio" aria-checked="${o.value===el.value}" data-pt="${esc(o.value)}">${esc(o.value)}</button>`).join("")}
+$("#ptChips").addEventListener("click",e=>{const b=e.target.closest("[data-pt]");if(!b)return;const el=$("#ptype");el.value=b.dataset.pt;el.dispatchEvent(new Event("change",{bubbles:true}));ptChips()});
+
 function setupForm(){OPT_FIELDS.forEach(([k])=>setupChoice(k,CFG.opts&&CFG.opts[k]));setupChoice("adv",advFor($("#ward").value))}
 function fillWardSelects(){const q=$("#qWard").value;$("#ward").innerHTML=WARDS.map(w=>`<option>${esc(w)}</option>`).join("");
 $("#qWard").innerHTML=`<option value="">ทุกวอร์ด</option>`+WARDS.map(w=>`<option>${esc(w)}</option>`).join("");if(WARDS.includes(q))$("#qWard").value=q}
