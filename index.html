@@ -507,13 +507,16 @@ const last=SET.rot||{};
 F.forEach(([k,,,t])=>{const el=$("#"+k),v=c?c[k]:undefined;
 if(t==="c")el.checked=c?!!c[k]:k==="logbook";else if(t==="d")el.value=dmy(v);else if(k==="ptype")setVal(k,v||(c?"":"ผู้ป่วยใน"));else setVal(k,v||"")});
 if(c&&c.ward&&!WARDS.includes(c.ward))$("#ward").insertAdjacentHTML("beforeend",`<option>${esc(c.ward)}</option>`);
-$("#ward").value=(c?c.ward:WARDS.includes(last.ward)?last.ward:WARDS[0])||WARDS[0];setupChoice("adv",advFor($("#ward").value));setVal("adv",c?c.adv:"");$("#bed").value=c?c.bed||"":"";if(!c)fillRot();
+$("#ward").value=(c?c.ward:wardToday()||(WARDS.includes(last.ward)?last.ward:WARDS[0]))||WARDS[0];setupChoice("adv",advFor($("#ward").value));setVal("adv",c?c.adv:"");$("#bed").value=c?c.bed||"":"";if(!c)fillRot();
 if(!c){const n=new Date(),today=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;$("#cStart").value=dmy(today)}
 icdReset(c);$("#fTitle").textContent=c?"แก้ไขเคส":"เพิ่มเคส";$("#fSave").textContent=c?"บันทึกการแก้ไข":"บันทึกเคส";
 $("#f").scrollIntoView({behavior:"smooth",block:"start"})}
 // เลือกวอร์ดแล้วเติมรายวิชา สถานที่ และวันที่ปฏิบัติของวอร์ดนั้นให้อัตโนมัติ
 // ตารางวันที่แยกตามชั้นปี (เพิ่มชั้นปีหรือแก้รายชื่อวอร์ดของแต่ละปีได้ที่ YEAR_WARDS)
 const YEARS=["Year 5","Year 6"];
+// วอร์ดที่วันนี้อยู่ในช่วงวันที่ปฏิบัติ (จากตารางวันที่ของแต่ละวอร์ด)
+function wardToday(){const n=new Date(),t=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`,r=rotNow();
+return WARDS.find(w=>r[w]&&r[w].rStart&&r[w].rEnd&&r[w].rStart<=t&&t<=r[w].rEnd)||""}
 const rotNow=()=>SET.rotY[SET.year]||(SET.rotY[SET.year]={});
 function fillRot(){const w=$("#ward").value,r=rotNow()[w]||{};["subj","site","rStart","rEnd"].forEach(k=>{if(k[0]==="r")$("#"+k).value=dmy(r[k]);else setVal(k,r[k]||"")});
 const ms=CFG.wardSubj&&CFG.wardSubj[w];if(ms)setVal("subj",ms)} // รายวิชาที่ admin จับคู่ไว้กับวอร์ด
