@@ -163,7 +163,7 @@ button.big small{font-size:13px;font-family:"IBM Plex Sans Thai",sans-serif;opac
 .cmenu button{display:block;width:100%;text-align:left;padding:12px 14px;border:0;background:none;border-radius:8px;font-size:15px;min-height:44px}.cmenu .del{color:var(--bad)}.cmenu .del:hover{background:color-mix(in srgb,var(--bad) 10%,transparent)}
 .gsearch{text-decoration:none;color:var(--blue)}
 .fcnav{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px}.fcnav .unsure{background:var(--warn);color:var(--warnI);border:0;font-weight:600}
-.flagb{float:right;margin:0 0 6px 8px;border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font-size:13px;min-height:36px;color:var(--mute)}.flagb.on{background:var(--warn);color:var(--warnI);border-color:transparent;font-weight:600}.flagl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.nlnr{display:flex;gap:8px;margin-left:auto}.flagb{border:1px solid var(--line);background:none;color:var(--mute)}.flagb.on{background:var(--warn);color:var(--warnI);border-color:transparent;font-weight:600}.flagl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
 .nlrev{border-top:1px solid var(--line);padding:10px 0}.nlrev p{margin:4px 0}.nlrev.bad b{color:var(--bad)}
 @media(max-width:600px){.nlhist div{grid-template-columns:1fr auto}.nlhist i,.nlhist .mute{display:none}.nlb{max-width:40%}}
 [hidden]{display:none!important}
@@ -826,7 +826,7 @@ el.innerHTML=head("จับคู่","mode")+(!m.p.length?`<p class="mute">ไ
 const n=r.order.length;
 const top=(t,pct)=>`<div class="nlhead"><button class="sm" data-nlback="mode" aria-label="ย้อนกลับ">←</button><div><h2>${t}</h2><span class="mute">${esc(s.title)}${r.sub&&r.sub!=="*"?" · "+esc(r.sub):""} · ${qModeName(r.mode)}${r.exam?" · สอบจริง":""}</span></div>${r.exam?`<span class="nltimer" id="${o.pre}Timer">${mmss(time())}</span>`:""}</div><div class="bar"><i style="width:${pct}%"></i></div>`;
 const tags=it=>`<div>${it.sub?`<span class="tag">${esc(it.sub)}</span>`:""}${it.topic&&it.topic!==it.sub?`<span class="tag">${esc(it.topic)}</span>`:""}${it.repeat>=2?`<span class="tag w">ออกซ้ำ ${it.repeat} รอบ</span>`:""}${it.years?`<span class="tag">${esc(it.years)}</span>`:""}${w[it._k]&&!r.exam?`<span class="tag w">เคยผิด</span>`:""}</div>`;
-const nav=(last,nextLabel)=>`<div class="row nlnav"><button data-nlstep="-1" ${r.i||r.step?"":"disabled"}>ก่อนหน้า</button>${last?`<button class="pri" data-nlgo="finish">${r.exam?"ส่งคำตอบ":"ดูสรุปผล"}</button>`:`<button class="pri" data-nlstep="1">${nextLabel}</button>`}</div>`;
+const nav=(last,nextLabel,extra="")=>`<div class="row nlnav"><button data-nlstep="-1" ${r.i||r.step?"":"disabled"}>ก่อนหน้า</button><span class="nlnr">${extra}${last?`<button class="pri" data-nlgo="finish">${r.exam?"ส่งคำตอบ":"ดูสรุปผล"}</button>`:`<button class="pri" data-nlstep="1">${nextLabel}</button>`}</span></div>`;
 const spotBack=it=>`<div class="ans">${esc(it.dx||"")}</div>${(it.answers||[]).map(a=>`<p><b>${esc(a.label)}:</b> ${esc(a.text)}</p>`).join("")}${it.clue?`<p class="mute">จุดสังเกต: ${esc(it.clue)}</p>`:""}${it.note?`<p class="note">${esc(it.note)}</p>`:""}`;
 if(r.mode==="learn"){const lq=r.lq||[],done=n-lq.length;if(!lq.length){finish();return}
 const k=lq[0],it=byK[k],stg=(r.st||{})[k]||0,fb=r.fb;if(!it){lq.shift();render();return}
@@ -862,10 +862,10 @@ ${a?`<div class="card nlans"><h3>${a.ok?"ถูกต้อง ✓":a.ok===false
 ${a.ok?"":`<div class="row"><button data-nlgo="self1">ฉันตอบถูก (นับว่าถูก)</button>${a.ok===null?`<button data-nlgo="self0">ผิด</button>`:""}</div>`}</div>`:""}
 ${nav(last,a?"ถัดไป":"ข้าม")}`;if(!a){const t=P("Type");if(t)t.focus()}return}
 const a=r.ans[it._k],shown=!r.exam&&a!==undefined,fl=(r.flag||{})[it._k],fls=r.order.map((k,i)=>[k,i]).filter(([k])=>(r.flag||{})[k]);
-el.innerHTML=tp+`<div class="card"><button class="flagb ${fl?"on":""}" data-nlflag="1" aria-pressed="${!!fl}">${fl?"🚩 ไม่แน่ใจ":"ไม่แน่ใจ"}</button>${tags(it)}${it.similar?`<span class="tag">${esc(it.similar)}</span>`:""}
+el.innerHTML=tp+`<div class="card">${tags(it)}${it.similar?`<span class="tag">${esc(it.similar)}</span>`:""}
 ${imgTag(s,it.img)}<div class="qt">${esc(it.q)}</div>${(it.options||[]).map((op,j)=>`<button class="opt ${shown?(j===it.answer?"ok":j===a?"bad":""):r.exam&&j===a?"picked":""}" data-nlo="${j}"><b>${"ABCDEFGH"[j]}</b>${esc(op)}</button>`).join("")}</div>
 ${shown?`<div class="card nlans"><h3>${a===it.answer?"ถูกต้อง ✓":"ยังไม่ใช่"}</h3><p><b>เฉลย:</b> ${esc(qAns(it))}</p>${it.type==="spot"?spotBack(it):it.explain?`<p style="white-space:pre-line">${esc(it.explain)}</p>`:""}${imgTag(s,it.aimg)}${it.note&&it.type!=="spot"?`<p class="note">${esc(it.note)}</p>`:""}</div>`:""}
-${nav(last,r.exam||a!==undefined?"ถัดไป":"ข้าม")}
+${nav(last,r.exam||a!==undefined?"ถัดไป":"ข้าม",`<button class="flagb ${fl?"on":""}" data-nlflag="1" aria-pressed="${!!fl}">${fl?"🚩 ไม่แน่ใจ":"ไม่แน่ใจ"}</button>`)}
 ${r.exam?`<p class="mute">ตอบแล้ว ${Object.keys(r.ans).length}/${n} ข้อ</p>`:""}
 ${fls.length?`<div class="flagl"><span class="mute">ข้อที่ไม่แน่ใจ (แตะเพื่อไปข้อนั้น):</span> ${fls.map(([k,i])=>`<button class="chip ${i===r.i?"on":""}" data-nljump="${i}">ข้อ ${i+1}</button>`).join("")}</div>`:""}`;return}
 if(V.view==="result"){const h=V.result,pct=Math.round(h.score/h.total*100),hist=(d.hist[s.id]||[]).slice().reverse();
