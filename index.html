@@ -163,6 +163,7 @@ button.big small{font-size:13px;font-family:"IBM Plex Sans Thai",sans-serif;opac
 .cmenu button{display:block;width:100%;text-align:left;padding:12px 14px;border:0;background:none;border-radius:8px;font-size:15px;min-height:44px}.cmenu .del{color:var(--bad)}.cmenu .del:hover{background:color-mix(in srgb,var(--bad) 10%,transparent)}
 .gsearch{text-decoration:none;color:var(--blue)}
 .fcnav{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px}.fcnav .unsure{background:var(--warn);color:var(--warnI);border:0;font-weight:600}
+.flagb{float:right;margin:0 0 6px 8px;border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font-size:13px;min-height:36px;color:var(--mute)}.flagb.on{background:var(--warn);color:var(--warnI);border-color:transparent;font-weight:600}.flagl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
 .nlrev{border-top:1px solid var(--line);padding:10px 0}.nlrev p{margin:4px 0}.nlrev.bad b{color:var(--bad)}
 @media(max-width:600px){.nlhist div{grid-template-columns:1fr auto}.nlhist i,.nlhist .mute{display:none}.nlb{max-width:40%}}
 [hidden]{display:none!important}
@@ -860,16 +861,17 @@ el.innerHTML=tp+`<div class="card">${tags(it)}${imgTag(s,it.img)}<div class="qt"
 ${a?`<div class="card nlans"><h3>${a.ok?"ถูกต้อง ✓":a.ok===false?"ยังไม่ครบ":"ตรวจเอง"}</h3><div class="ans">${esc(it.dx||"")}</div>${(it.answers||[]).map((x,i)=>`<p>${hits[i]===undefined?"":hits[i]?"✓ ":"✗ "}<b>${esc(x.label)}:</b> ${esc(x.text)}</p>`).join("")}${it.clue?`<p class="mute">จุดสังเกต: ${esc(it.clue)}</p>`:""}${it.note?`<p class="note">${esc(it.note)}</p>`:""}
 ${a.ok?"":`<div class="row"><button data-nlgo="self1">ฉันตอบถูก (นับว่าถูก)</button>${a.ok===null?`<button data-nlgo="self0">ผิด</button>`:""}</div>`}</div>`:""}
 ${nav(last,a?"ถัดไป":"ข้าม")}`;if(!a){const t=P("Type");if(t)t.focus()}return}
-const a=r.ans[it._k],shown=!r.exam&&a!==undefined;
-el.innerHTML=tp+`<div class="card">${tags(it)}${it.similar?`<span class="tag">${esc(it.similar)}</span>`:""}
+const a=r.ans[it._k],shown=!r.exam&&a!==undefined,fl=(r.flag||{})[it._k],fls=r.order.map((k,i)=>[k,i]).filter(([k])=>(r.flag||{})[k]);
+el.innerHTML=tp+`<div class="card"><button class="flagb ${fl?"on":""}" data-nlflag="1" aria-pressed="${!!fl}">${fl?"🚩 ไม่แน่ใจ":"ไม่แน่ใจ"}</button>${tags(it)}${it.similar?`<span class="tag">${esc(it.similar)}</span>`:""}
 ${imgTag(s,it.img)}<div class="qt">${esc(it.q)}</div>${(it.options||[]).map((op,j)=>`<button class="opt ${shown?(j===it.answer?"ok":j===a?"bad":""):r.exam&&j===a?"picked":""}" data-nlo="${j}"><b>${"ABCDEFGH"[j]}</b>${esc(op)}</button>`).join("")}</div>
 ${shown?`<div class="card nlans"><h3>${a===it.answer?"ถูกต้อง ✓":"ยังไม่ใช่"}</h3><p><b>เฉลย:</b> ${esc(qAns(it))}</p>${it.type==="spot"?spotBack(it):it.explain?`<p style="white-space:pre-line">${esc(it.explain)}</p>`:""}${imgTag(s,it.aimg)}${it.note&&it.type!=="spot"?`<p class="note">${esc(it.note)}</p>`:""}</div>`:""}
 ${nav(last,r.exam||a!==undefined?"ถัดไป":"ข้าม")}
-${r.exam?`<p class="mute">ตอบแล้ว ${Object.keys(r.ans).length}/${n} ข้อ</p>`:""}`;return}
+${r.exam?`<p class="mute">ตอบแล้ว ${Object.keys(r.ans).length}/${n} ข้อ</p>`:""}
+${fls.length?`<div class="flagl"><span class="mute">ข้อที่ไม่แน่ใจ (แตะเพื่อไปข้อนั้น):</span> ${fls.map(([k,i])=>`<button class="chip ${i===r.i?"on":""}" data-nljump="${i}">ข้อ ${i+1}</button>`).join("")}</div>`:""}`;return}
 if(V.view==="result"){const h=V.result,pct=Math.round(h.score/h.total*100),hist=(d.hist[s.id]||[]).slice().reverse();
-el.innerHTML=head("สรุปผล + วิเคราะห์","mode")+`<div class="card nlscore"><div><b>${h.score}/${h.total}</b><span>${h.unit||"คะแนน"}</span></div><div><b>${pct}%</b><span>ถูก</span></div>${h.secs?`<div><b>${mmss(h.secs)}</b><span>เวลา</span></div>`:""}</div>
+el.innerHTML=head("สรุปผล + วิเคราะห์","mode")+`<div class="card nlscore"><div><b>${h.score}/${h.total}</b><span>${h.unit||"คะแนน"}</span></div><div><b>${pct}%</b><span>ถูก</span></div>${h.flagN?`<div><b>${h.flagN}</b><span>ไม่แน่ใจ</span></div>`:""}${h.secs?`<div><b>${mmss(h.secs)}</b><span>เวลา</span></div>`:""}</div>
 ${Object.keys(h.topics).length?`<div class="card"><h3>คะแนนแยกตาม${o.subLabel}</h3><div class="nltopics">${Object.entries(h.topics).sort((x,y)=>x[0].localeCompare(y[0],"th")).map(([t,[c,n]])=>`<div><span>${esc(t)}</span><i><em style="width:${c/n*100}%" class="${c/n<.5?"lo":c/n<.75?"mid":""}"></em></i><b>${c}/${n} · ${Math.round(c/n*100)}%</b></div>`).join("")}</div></div>`:""}
-${h.review?`<details class="card"><summary><b>ดูเฉลยทุกข้อ</b></summary>${h.review.map((x,j)=>`<div class="nlrev ${x.ok?"":"bad"}"><b>${j+1}. ${esc(x.q)}</b><p>คำตอบของคุณ: ${esc(x.mine||"ไม่ได้ตอบ")} ${x.ok?"✓":"✗"}</p>${x.ok?"":`<p>เฉลย: ${esc(x.ans)}</p>`}${x.ex?`<p class="mute" style="white-space:pre-line">${esc(x.ex)}</p>`:""}</div>`).join("")}</details>`:""}
+${h.review?`<details class="card"><summary><b>ดูเฉลยทุกข้อ</b></summary>${h.review.map((x,j)=>`<div class="nlrev ${x.ok?"":"bad"}"><b>${j+1}. ${x.fl?"🚩 ":""}${esc(x.q)}</b><p>คำตอบของคุณ: ${esc(x.mine||"ไม่ได้ตอบ")} ${x.ok?"✓":"✗"}</p>${x.ok?"":`<p>เฉลย: ${esc(x.ans)}</p>`}${x.ex?`<p class="mute" style="white-space:pre-line">${esc(x.ex)}</p>`:""}</div>`).join("")}</details>`:""}
 <div class="card"><h3>ประวัติคะแนนทุกรอบ</h3>${qHist(hist)}</div>
 <div class="row"><button class="pri" data-nlback="mode">ทำอีกครั้ง</button><button data-nlback="home">กลับหน้ารวมไฟล์</button></div>`}}
 function start(resume){const s=curSet(),d=data(),kind=qKind(s);
@@ -885,18 +887,18 @@ if(V.mode==="case")V.run.step=0;
 d.prog[s.id]=progOf(V.run);qSave();V.flip=false;V.view="play";render()}
 function sync(){const r=V.run;if(!r||r.mode==="match"||!data().prog[V.set])return;data().prog[V.set]=progOf(r);qSave()}
 function finish(){const s=curSet(),d=data(),r=V.run,byK=Object.fromEntries(units(s,r.mode).map(x=>[x._k,x]));
-const w=d.wrong[s.id]=d.wrong[s.id]||{},topics={};let score=0,total=0;const review=[];
+const w=d.wrong[s.id]=d.wrong[s.id]||{},topics={};let score=0,total=0,flagN=0;const review=[];
 [...new Set(r.order)].forEach(k=>{const it=byK[k];if(!it)return;const a=r.ans[k];let got=0,max=1;
 if(r.mode==="flash"){got=a===1?1:0}
 else if(r.mode==="learn"){got=r.miss[k]?0:1;if(got)delete w[k];else w[k]=1}
 else if(r.mode==="case"){[got,max]=caseScore(it,a);if(a){if(max&&got/max<.6)w[k]=1;else delete w[k]}}
 else if(r.mode==="type"){got=a&&a.ok?1:0;if(got)delete w[k];else if(a)w[k]=1}
-else{got=a===it.answer?1:0;if(got)delete w[k];else if(a!==undefined||r.exam)w[k]=1;
-if(r.exam)review.push({q:it.q,mine:a!==undefined&&it.options?it.options[a]:"",ans:qAns(it),ok:!!got,ex:it.explain||""})}
+else{got=a===it.answer?1:0;const fg=(r.flag||{})[k];if(fg)flagN++;if(got&&!fg)delete w[k];else if(a!==undefined||r.exam||fg)w[k]=1;
+if(r.exam)review.push({fl:!!(r.flag||{})[k],q:it.q,mine:a!==undefined&&it.options?it.options[a]:"",ans:qAns(it),ok:!!got,ex:it.explain||""})}
 score+=got;total+=max;const t=it.sub||it.topic||"ทั่วไป";topics[t]=topics[t]||[0,0];topics[t][0]+=got;topics[t][1]+=max});
 const h={date:new Date().toISOString(),mode:(r.exam?"สอบจริง":qModeName(r.mode))+(r.wrongOnly?" (ข้อที่เคยผิด)":"")+(r.sub&&r.sub!=="*"?" · "+r.sub:""),score,total:total||1,secs:r.exam?Math.round(time()):0,topics};
 (d.hist[s.id]=d.hist[s.id]||[]).push(h);if(d.hist[s.id].length>50)d.hist[s.id].shift();delete d.prog[s.id];qSave();
-V.result={...h,unit:r.mode==="flash"?"จำได้":r.mode==="case"?"คะแนน checklist":r.mode==="learn"?"จำได้ตั้งแต่ครั้งแรก":"คะแนน",review:r.exam?review:null};V.run=null;V.view="result";render();scrollTo({top:0})}
+V.result={...h,flagN,unit:r.mode==="flash"?"จำได้":r.mode==="case"?"คะแนน checklist":r.mode==="learn"?"จำได้ตั้งแต่ครั้งแรก":"คะแนน",review:r.exam?review:null};V.run=null;V.view="result";render();scrollTo({top:0})}
 function doCheck(){const r=V.run,s=curSet(),k=r.mode==="learn"?r.lq[0]:r.order[r.i],it=units(s,r.mode).find(x=>x._k===k),t=(P("Type")||{}).value||"";if(!it)return;
 if(r.mode==="learn"){const g=it.kw&&it.kw[0]&&it.kw[0].length?it.kw[0]:[it.dx];r.fb={ok:!!t.trim()&&kwHit(g,t),t};sync();render();return}
 const kw=it.kw||[];r.ans[k]={t,ok:kw.length?kw.every(g=>kwHit(g,t)):null};const ww=data().wrong[V.set]=data().wrong[V.set]||{};if(r.ans[k].ok)delete ww[k];else if(r.ans[k].ok===false)ww[k]=1;sync();render()}
@@ -904,7 +906,7 @@ function caseNav(n){const r=V.run,byK=Object.fromEntries(units(curSet(),"case").
 let i=r.i,st=(r.step||0)+n;if(st>=S(i)){if(i<r.order.length-1){i++;st=0}else st=S(i)-1}else if(st<0){if(i>0){i--;st=S(i)-1}else st=0}r.i=i;r.step=st}
 $(o.root).addEventListener("click",e=>{if(o.homeClick&&o.homeClick(e))return;
 const z=e.target.closest("[data-zoom]");if(z){e.stopPropagation();showZoom(z.src);return}
-const b=e.target.closest("[data-nlset],[data-nlback],[data-nlmode],[data-nlopt],[data-nlsub],[data-nlgo],[data-nlstep],[data-nlo],[data-nlflip],[data-nlfc],[data-nlml],[data-nlmr],[data-nltick],[data-nlord],[data-nlmat]");if(!b)return;const dd=b.dataset;
+const b=e.target.closest("[data-nlset],[data-nlback],[data-nlmode],[data-nlopt],[data-nlsub],[data-nlgo],[data-nlstep],[data-nlo],[data-nlflip],[data-nlfc],[data-nlflag],[data-nljump],[data-nlml],[data-nlmr],[data-nltick],[data-nlord],[data-nlmat]");if(!b)return;const dd=b.dataset;
 if(dd.nlset){V.set=dd.nlset;V.view="mode";V.wrongOnly=false;V.sub="*";const s=curSet();if(s&&!KMODES[qKind(s)][V.mode])V.mode=Object.keys(KMODES[qKind(s)])[0];render();scrollTo({top:0});if(s)loadImgs(s,()=>{if(V.set===s.id&&V.view!=="home")render()});return}
 if(dd.nlback){if(V.view==="play")pause();if(dd.nlback==="home")V.set=null;V.view=dd.nlback;render();return}
 if(dd.nlsub!==undefined){V.sub=dd.nlsub;render();return}
@@ -928,6 +930,9 @@ if(dd.nlgo==="ordreset"){(a.ord=a.ord||{})[cur.j]=[];sync();render();return}
 if(dd.nlmat){const [i,ri]=dd.nlmat.split("|").map(Number),mt=c.matching[cur.j],rights=sShuffle([...new Set(mt.pairs.map(x=>x.right))],c._k+"m"+cur.j);((a.mat=a.mat||{})[cur.j]=a.mat[cur.j]||{})[i]=rights[ri];sync();render();return}
 if(dd.nlgo==="matchk"){(a.mchk=a.mchk||{})[cur.j]=1;sync();render();return}
 if(dd.nlstep){caseNav(+dd.nlstep);sync();render();scrollTo({top:$(o.root).offsetTop-10});return}}
+if(dd.nlflag){const k=r.order[r.i],f=r.flag=r.flag||{},w=data().wrong[V.set]=data().wrong[V.set]||{};if(f[k])delete f[k];else f[k]=1;
+if(!r.exam&&r.ans[k]!==undefined){const it=units(curSet(),r.mode).find(x=>x._k===k);if(f[k]||r.ans[k]!==it.answer)w[k]=1;else delete w[k]}sync();render();return}
+if(dd.nljump!==undefined){r.i=+dd.nljump;sync();render();scrollTo({top:$(o.root).offsetTop-10});return}
 if(dd.nlflip){V.flip=!V.flip;render();return}
 if(dd.nlfc!==undefined){const k=r.order[r.i],ok=dd.nlfc==="1",w=data().wrong[V.set]=data().wrong[V.set]||{};r.ans[k]=ok?1:0;
 if(ok)delete w[k];else{w[k]=1;if(!r.order.slice(r.i+1).includes(k))r.order.push(k)}
@@ -937,7 +942,7 @@ r.i=Math.max(0,Math.min(r.order.length-1,r.i+n));V.flip=false;sync();render();sc
 if(dd.nlo!==undefined){const j=+dd.nlo;
 if(r.mode==="learn"){if(r.fb)return;const k=r.lq[0],it=units(curSet(),"learn").find(x=>x._k===k);r.fb={ok:j===it.answer,pick:j};sync();render();return}
 const k=r.order[r.i];if(!r.exam&&r.ans[k]!==undefined)return;r.ans[k]=j;
-if(!r.exam){const it=units(curSet(),r.mode).find(x=>x._k===k),w=data().wrong[V.set]=data().wrong[V.set]||{};if(j===it.answer)delete w[k];else w[k]=1}
+if(!r.exam){const it=units(curSet(),r.mode).find(x=>x._k===k),w=data().wrong[V.set]=data().wrong[V.set]||{};if(j===it.answer&&!(r.flag||{})[k])delete w[k];else w[k]=1}
 sync();render();return}
 if(dd.nlml!==undefined){V.sel=+dd.nlml;render();return}
 if(dd.nlmr!==undefined&&V.sel!==null){if(+dd.nlmr===V.sel){V.match.done.push(V.sel);V.sel=null;render()}else{b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),500)}}});
