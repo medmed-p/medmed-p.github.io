@@ -965,8 +965,17 @@ if(e2){await sb.from("quiz_imgs").delete().eq("set_id",String(row.id));await sb.
 done+=batch.length;b.textContent=`อัปโหลดรูป ${done}/${ks.length}`;batch=[];size=0}}
 const n=pending.items.length;pending=null;P("Prev").innerHTML="";if(o.afterImport)o.afterImport(ward);await loadQuiz();say("นำเข้า "+n+" ข้อ"+(ks.length?" + รูป "+ks.length:"")+" แล้ว")}});
 function renderList(){const sets=o.sets();P("Count").textContent=sets.length?sets.length+" ไฟล์":"";
-P("List").innerHTML=sets.length?sets.map(q=>`<div class="lrow"><span style="flex:1;padding:10px 0"><b>${esc(q.title)}</b> <span class="mute">${(q.items||[]).length} ${unitName(q)}</span></span><button class="sm" data-nldel="${q.id}">ลบไฟล์</button></div>`).join(""):`<p class="mute">ยังไม่มีไฟล์</p>`}
-P("List").addEventListener("click",async e=>{const b=e.target.closest("[data-nldel]");if(!b)return;
+P("List").innerHTML=sets.length?sets.map(q=>String(q.id)===renId?`<div class="lrow"><input id="${o.pre}Ren" value="${esc(q.title)}" aria-label="ชื่อไฟล์ใหม่" style="flex:1;min-width:0"><button class="sm pri" data-nlrsave="${q.id}">บันทึก</button><button class="sm" data-nlrno="1">ยกเลิก</button></div>`
+:`<div class="lrow"><span style="flex:1;padding:10px 0"><b>${esc(q.title)}</b> <span class="mute">${(q.items||[]).length} ${unitName(q)}</span></span><button class="sm" data-nlren="${q.id}">เปลี่ยนชื่อ</button><button class="sm" data-nldel="${q.id}">ลบไฟล์</button></div>`).join(""):`<p class="mute">ยังไม่มีไฟล์</p>`}
+// เปลี่ยนชื่อไฟล์ข้อสอบ (admin)
+let renId=null;
+async function renSave(id){const inp=P("Ren"),t=inp?inp.value.trim():"";if(!t){say("ใส่ชื่อไฟล์ก่อน");return}
+const {error}=await sb.from("quiz_sets").update({title:t}).eq("id",id);if(error){say("เปลี่ยนชื่อไม่สำเร็จ: "+error.message);return}
+renId=null;await loadQuiz();say("เปลี่ยนชื่อแล้ว")}
+P("List").addEventListener("keydown",e=>{if(e.target.id===o.pre+"Ren"){if(e.key==="Enter"){e.preventDefault();renSave(renId)}if(e.key==="Escape"){renId=null;renderList()}}});
+P("List").addEventListener("click",async e=>{const rb=e.target.closest("[data-nlren],[data-nlrsave],[data-nlrno]");
+if(rb){if(rb.dataset.nlren){renId=rb.dataset.nlren;renderList();const i=P("Ren");if(i){i.focus();i.select()}}else if(rb.dataset.nlrsave){rb.disabled=true;await renSave(rb.dataset.nlrsave);rb.disabled=false}else{renId=null;renderList()}return}
+const b=e.target.closest("[data-nldel]");if(!b)return;
 if(b.textContent!=="ยืนยันลบ"){b.textContent="ยืนยันลบ";return}
 const id=b.dataset.nldel,s=o.sets().find(x=>String(x.id)===id);
 if(s&&JSON.stringify(s.items||[]).includes('"@i')){const {error:e1}=await sb.from("quiz_imgs").delete().eq("set_id",id);if(e1){say("ลบรูปไม่สำเร็จ: "+e1.message);return}delete IMG[id]}
