@@ -1060,7 +1060,14 @@ const show=h=>{box.innerHTML='<div style="display:flex;justify-content:space-bet
 const ask=(h,btns)=>new Promise(res=>{show(h+'<div>'+btns.map((b,i)=>'<button data-mmb="'+i+'" style="'+(b[1]?PRI:BTN)+'">'+E(b[0])+"</button>").join("")+"</div>");box.querySelectorAll("[data-mmb]").forEach(b=>b.onclick=()=>res(+b.dataset.mmb))});
 if(AUTO){for(let k=0;k<40&&typeof ASPxClientControl==="undefined";k++)await new Promise(r=>setTimeout(r,250))}
 if(typeof ASPxClientControl==="undefined"){show("หน้านี้ไม่ใช่ฟอร์ม SMART");return}
-const col=ASPxClientControl.GetControlCollection(),G=n=>col.Get(P+n),grid=()=>col.Get(GRID);
+const col=ASPxClientControl.GetControlCollection(),AL={},G=n=>col.Get(P+(AL[n]||n)),grid=()=>col.Get(GRID);
+const XL={editnew_24_txtDate2:["วันที่สิ้นสุดการดูแล"],editnew_22_txtDate:["วันที่เริ่มดูแล"],DXEditor23:["สถานที่ปฏิบัติงาน","สถานปฏิบัติงาน"],editnew_18_txtDateStart:["วันที่เริ่มปฏิบัติ"],editnew_17_txtDateEnd:["วันที่สิ้นสุดปฏิบัติ"]};
+const N2=x=>String(x||"").replace(/[\s:：*]/g,"");
+function byLabel(names){const want=names.map(N2).filter(Boolean);if(!want.length)return null;
+const els=[...document.querySelectorAll("label,span,td,div,b")].filter(e=>!e.closest("#mmBox")&&e.children.length===0&&want.includes(N2(e.textContent)));
+for(const e of els){let b=e;for(let k=0;k<6&&b;k++){b=b.parentElement;if(!b)break;const ed=[...b.querySelectorAll('[id^="'+P+'"]')].find(x=>!x.contains(e));
+if(ed){const rest=ed.id.slice(P.length).split("_");for(let n=rest.length;n>0;n--){const nm=rest.slice(0,n).join("_");if(col.Get(P+nm))return nm}break}}}return null}
+function resolve(name,label){if(col.Get(P+name)){delete AL[name];return true}const a=byLabel([label].concat(XL[name]||[]));if(a){AL[name]=a;return true}return false}
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),N=x=>String(x??"").replace(/\s+/g," ").trim().toLowerCase();
 const vis=c=>{try{const el=c&&c.GetMainElement&&c.GetMainElement();return!!el&&document.body.contains(el)&&el.offsetParent!==null}catch(e){return false}};
 const busy=()=>{const g=grid();try{return!!(g&&g.InCallback&&g.InCallback())}catch(e){return false}};
@@ -1092,7 +1099,7 @@ if(kind==="c")return c.GetChecked?c.GetChecked()===!!v:true;
 if(c.GetItemCount){const x=c.GetValue&&c.GetValue(),y=c.GetText&&c.GetText();return(x!=null&&String(x)===String(v))||N(y)===N(t)||N(y)===N(v)}
 return N(c.GetText?c.GetText():c.GetValue())===N(t||v)}
 async function fill(cs){const rows=[],todo=[];
-for(const [name,kind,v,t,label] of cs.f){const pp=document.getElementById("mmP");if(pp)pp.textContent=label;if(!G(name)){rows.push([label,false,"ไม่พบช่องนี้ในฟอร์ม"]);continue}
+for(const [name,kind,v,t,label] of cs.f){const pp=document.getElementById("mmP");if(pp)pp.textContent=label;if(!resolve(name,label)){rows.push([label,false,"ไม่พบช่องนี้ในฟอร์ม"]);continue}
 if((v===""||v==null)&&kind!=="c"){rows.push([label,null,"ไม่มีข้อมูลในเคส ข้ามไป"]);continue}
 let res;try{res=await setOne(name,kind,v,t,true)}catch(e){res=[false,"ผิดพลาด: "+e.message]}
 const row=[label,res[0],res[1]];rows.push(row);if(res[0])todo.push([name,kind,v,t,row])}
