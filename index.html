@@ -254,9 +254,11 @@ button.big small{font-size:13px;font-family:"IBM Plex Sans Thai",sans-serif;opac
 <div class="row" style="margin-top:16px"><button id="csv">คัดลอกเป็น CSV (Excel/Sheets)</button><button id="bak">คัดลอกสำรอง</button><button id="imp">นำเข้าข้อมูลสำรอง</button><span class="mute" id="msg" role="status"></span></div>
 <textarea id="impBox" rows="4" hidden placeholder="วางข้อมูลสำรอง แล้วกดนำเข้าอีกครั้ง"></textarea>
 <details class="card" id="autoBox"><summary><b>กรอก SMART อัตโนมัติ</b> <span class="mute">ตั้งค่าครั้งแรก</span></summary>
+<p class="mute">ใช้ Chrome บนคอม แนะนำติดตั้ง extension “MedMed → SMART” แทนบุ๊กมาร์ก (กรอกหลายเคสต่อเนื่องได้เองแม้หน้า SMART โหลดใหม่) ถ้าใช้ iPad/มือถือ ใช้บุ๊กมาร์กด้านล่าง</p>
 <ol class="steps"><li><b>คอม:</b> เปิดแถบบุ๊กมาร์ก (Ctrl+Shift+B / ⌘+Shift+B) แล้ว<b>ลากปุ่มนี้</b>ไปวางบนแถบบุ๊กมาร์ก: <a class="bml" id="bmLink" href="#">MedMed → SMART</a></li>
 <li><b>iPad/มือถือ:</b> กด <button class="sm" id="bmCopy" type="button">คัดลอกโค้ด</button> แล้วบุ๊กมาร์กหน้าไหนก็ได้ จากนั้นแก้บุ๊กมาร์กนั้น ตั้งชื่อ MedMed → SMART แล้ววางโค้ดแทนช่อง URL</li></ol>
 <p><b>วิธีใช้:</b> ในเคส กด <b>SMART</b> → <b>คัดลอกไปกรอกอัตโนมัติ</b> → ไปหน้า SMART กด <b>เพิ่ม</b> ให้ฟอร์มเปิด → กดบุ๊กมาร์ก <b>MedMed → SMART</b> (ถ้าถามสิทธิ์อ่านคลิปบอร์ด กดอนุญาต) → ตรวจทุกช่อง แล้วกดบันทึกเอง</p>
+<p><b>หลายเคส:</b> กด <b>☑ เลือกหลายเคสกรอก SMART</b> → ติ๊กเคส → <b>คัดลอกไปกรอก SMART</b> → เปิดหน้า SMART แล้วกดบุ๊กมาร์ก ถ้าหน้า SMART โหลดใหม่ระหว่างทำ ให้กดบุ๊กมาร์กอีกครั้งแล้วกด <b>ทำต่อ</b></p>
 <p class="mute">ระบบไม่กดบันทึกให้ และไม่ส่งข้อมูลไปที่อื่น ถ้ามีช่องที่ขึ้น ❌ ให้กรอกเอง แล้วแคปหน้าจอผลมาให้แก้ได้</p></details>
 <details class="card" id="sheetBox"><summary><b>เชื่อม Google Sheet</b> <span class="mute" id="sheetState"></span></summary>
 <div class="grid2" style="margin-top:10px">
@@ -1048,14 +1050,15 @@ if(kind==="s"||kind==="a")v=(ov[k]&&t&&ov[k][t]!=null)?ov[k][t]:t;if(kind==="c")
 return[id,kind,v??"",kind==="c"||kind==="d"?"":(t||""),f?f[1]:k]})}}
 const BM_SRC=String.raw`(async()=>{
 const P="Content_gvData_DXPEForm_DXEFL_",GRID="Content_gvData";
-if(window.__mmRun){return}
+const AUTO=!!window.__mmAuto;window.__mmAuto=false;if(window.__mmRun){return}
 const box=document.getElementById("mmBox")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"mmBox"}));
 box.style.cssText="position:fixed;top:10px;right:10px;z-index:2147483647;background:#fff;color:#111;border:2px solid #1f5f99;border-radius:12px;padding:12px 14px;width:min(400px,92vw);max-height:85vh;overflow:auto;font:14px/1.5 sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)";
 const E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const BTN="padding:8px 12px;border-radius:8px;border:1px solid #1f5f99;background:#fff;color:#1f5f99;font:inherit;cursor:pointer;margin:4px 6px 0 0";
 const PRI=BTN+";background:#1f5f99;color:#fff";
-const show=h=>{box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="color:#1f5f99">MedMed → SMART</b><button id="mmX" style="border:0;background:none;font-size:20px;cursor:pointer" aria-label="ปิด">×</button></div>'+h;document.getElementById("mmX").onclick=()=>{window.__mmStop=true;box.remove()}};
+const show=h=>{box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="color:#1f5f99">MedMed → SMART</b><button id="mmX" style="border:0;background:none;font-size:20px;cursor:pointer" aria-label="ปิด">×</button></div>'+h;document.getElementById("mmX").onclick=()=>{window.__mmStop=true;try{const x=JSON.parse(sessionStorage.getItem("mmBatch")||"null");if(x){x.paused=true;sessionStorage.setItem("mmBatch",JSON.stringify(x))}}catch(e){}box.remove()}};
 const ask=(h,btns)=>new Promise(res=>{show(h+'<div>'+btns.map((b,i)=>'<button data-mmb="'+i+'" style="'+(b[1]?PRI:BTN)+'">'+E(b[0])+"</button>").join("")+"</div>");box.querySelectorAll("[data-mmb]").forEach(b=>b.onclick=()=>res(+b.dataset.mmb))});
+if(AUTO){for(let k=0;k<40&&typeof ASPxClientControl==="undefined";k++)await new Promise(r=>setTimeout(r,250))}
 if(typeof ASPxClientControl==="undefined"){show("หน้านี้ไม่ใช่ฟอร์ม SMART");return}
 const col=ASPxClientControl.GetControlCollection(),G=n=>col.Get(P+n),grid=()=>col.Get(GRID);
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),N=x=>String(x??"").replace(/\s+/g," ").trim().toLowerCase();
@@ -1063,55 +1066,71 @@ const vis=c=>{try{const el=c&&c.GetMainElement&&c.GetMainElement();return!!el&&d
 const busy=()=>{const g=grid();try{return!!(g&&g.InCallback&&g.InCallback())}catch(e){return false}};
 const until=async(fn,ms)=>{const t=Date.now();while(Date.now()-t<ms){if(window.__mmStop)return false;try{if(fn())return true}catch(e){}await wait(250)}return false};
 const formOpen=()=>vis(G("DXEditor1"));
+const KEY="mmBatch",ld=()=>{try{return JSON.parse(sessionStorage.getItem(KEY)||"null")}catch(e){return null}},sv=x=>{try{if(x)sessionStorage.setItem(KEY,JSON.stringify(x));else sessionStorage.removeItem(KEY)}catch(e){}};
+let st=ld(),batch,list;
+if(st&&st.list&&st.i<st.list.length&&AUTO&&!st.paused){}else if(st&&st.list&&st.i<st.list.length){const a=await ask("<p style=\"margin:0\">มีงานกรอกค้างอยู่ <b>เคส "+(st.i+1)+"/"+st.list.length+"</b></p><p style=\"margin:4px 0 0;color:#555\">หน้า SMART โหลดหน้าใหม่ บุ๊กมาร์กจึงหยุด กดทำต่อได้เลย</p>",[["ทำต่อ",1],["เริ่มใหม่จากที่คัดลอก",0],["ยกเลิกงานค้าง",0]]);
+if(a===2){sv(null);box.remove();return}if(a===1){sv(null);st=null}else{st.paused=false;sv(st)}}else{if(AUTO){box.remove();return}sv(null);st=null}
+if(st){batch=true;list=st.list}else{
 let s="";try{s=await navigator.clipboard.readText()}catch(e){}
 if(!s||!/^MEDMED[12]:/.test(s))s=prompt("วางข้อมูลเคสที่คัดลอกจาก MedMed")||"";
 s=s.trim();if(!/^MEDMED[12]:/.test(s)){show("ไม่พบข้อมูลจาก MedMed<br>กลับไปที่ MedMed เลือกเคส แล้วกด <b>คัดลอกไปกรอก SMART</b>");return}
 let d;try{d=JSON.parse(s.slice(8))}catch(e){show("ข้อมูลไม่ครบ ลองคัดลอกจาก MedMed ใหม่");return}
-const batch=s.indexOf("MEDMED2:")===0,list=batch?d.cases:[d];
-async function fill(cs){const rows=[];
-for(const [name,kind,v,t,label] of cs.f){let c=G(name),r="",ok=false;
-if(!c){rows.push([label,false,"ไม่พบช่องนี้ในฟอร์ม"]);continue}
-if(v===""||v==null){if(kind!=="c"){rows.push([label,null,"ไม่มีข้อมูลในเคส ข้ามไป"]);continue}}
-try{
-if(kind==="d"){const a=String(v).split("-").map(Number);if(c.SetDate)c.SetDate(new Date(a[0],a[1]-1,a[2]));else c.SetText(String(a[2]).padStart(2,"0")+"/"+String(a[1]).padStart(2,"0")+"/"+(a[0]+543));ok=true}
-else if(kind==="c"){if(c.SetChecked)c.SetChecked(!!v);else c.SetValue(!!v);ok=true}
+batch=s.indexOf("MEDMED2:")===0;list=batch?d.cases:[d]}
+async function setOne(name,kind,v,t,raise){let c=G(name),r="";
+if(kind==="d"){const a=String(v).split("-").map(Number);if(c.SetDate)c.SetDate(new Date(a[0],a[1]-1,a[2]));else c.SetText(String(a[2]).padStart(2,"0")+"/"+String(a[1]).padStart(2,"0")+"/"+(a[0]+543))}
+else if(kind==="c"){if(c.SetChecked)c.SetChecked(!!v);else c.SetValue(!!v)}
 else if(c.GetItemCount){let i=-1;for(let k=0;k<8&&i<0;k++){c=G(name);const n=c.GetItemCount();
 for(let j=0;j<n;j++){const it=c.GetItem(j);if(String(it.value)===String(v)||N(it.text)===N(t)||N(it.text)===N(v)){i=j;break}}
 if(i<0&&n===0)await wait(500);else break}
-if(i>=0){c.SetSelectedIndex(i);ok=true}else if(c.SetText&&kind==="a"){c.SetText(t||v);ok=true;r="พิมพ์ลงช่อง (ไม่พบในรายการ)"}else r="ไม่พบตัวเลือก “"+(t||v)+"” ในรายการ SMART"}
-else{if(c.SetText)c.SetText(t||v);else c.SetValue(t||v);ok=true}
-if(ok&&kind!=="d"&&kind!=="c"&&c.RaiseValueChangedEvent){try{c.RaiseValueChangedEvent()}catch(e){}await wait(400);await until(()=>!busy(),8000)}
-if(ok){c=G(name);const shown=c.GetText?c.GetText():c.GetChecked?c.GetChecked():c.GetValue();r=r||("✓ "+(kind==="c"?(v?"เลือก":"ไม่เลือก"):shown))}
-}catch(e){ok=false;r="ผิดพลาด: "+e.message}
-rows.push([label,ok,r])}return rows}
+if(i>=0)c.SetSelectedIndex(i);else if(c.SetText&&kind==="a"){c.SetText(t||v);r="พิมพ์ลงช่อง (ไม่พบในรายการ)"}else return[false,"ไม่พบตัวเลือก “"+(t||v)+"” ในรายการ SMART"]}
+else{if(c.SetText)c.SetText(t||v);else c.SetValue(t||v)}
+if(raise&&kind!=="c"&&c.RaiseValueChangedEvent){try{c.RaiseValueChangedEvent()}catch(e){}await wait(400);await until(()=>!busy(),8000)}
+return[true,r]}
+function same(name,kind,v,t){const c=G(name);if(!c)return false;
+if(kind==="d"){const a=String(v).split("-").map(Number);if(c.GetDate){const x=c.GetDate();return!!x&&x.getFullYear()===a[0]&&x.getMonth()===a[1]-1&&x.getDate()===a[2]}return!!(c.GetText&&c.GetText())}
+if(kind==="c")return c.GetChecked?c.GetChecked()===!!v:true;
+if(c.GetItemCount){const x=c.GetValue&&c.GetValue(),y=c.GetText&&c.GetText();return(x!=null&&String(x)===String(v))||N(y)===N(t)||N(y)===N(v)}
+return N(c.GetText?c.GetText():c.GetValue())===N(t||v)}
+async function fill(cs){const rows=[],todo=[];
+for(const [name,kind,v,t,label] of cs.f){const pp=document.getElementById("mmP");if(pp)pp.textContent=label;if(!G(name)){rows.push([label,false,"ไม่พบช่องนี้ในฟอร์ม"]);continue}
+if((v===""||v==null)&&kind!=="c"){rows.push([label,null,"ไม่มีข้อมูลในเคส ข้ามไป"]);continue}
+let res;try{res=await setOne(name,kind,v,t,true)}catch(e){res=[false,"ผิดพลาด: "+e.message]}
+const row=[label,res[0],res[1]];rows.push(row);if(res[0])todo.push([name,kind,v,t,row])}
+{const pp=document.getElementById("mmP");if(pp)pp.textContent="ตรวจซ้ำว่าค่าไม่หาย"}
+for(let pass=0;pass<3;pass++){await wait(600);await until(()=>!busy(),8000);const lost=todo.filter(x=>!same(x[0],x[1],x[2],x[3]));if(!lost.length)break;
+for(const [name,kind,v,t] of lost){try{await setOne(name,kind,v,t,pass<2)}catch(e){}}}
+for(const [name,kind,v,t,row] of todo){const c=G(name);if(same(name,kind,v,t)){const shown=c.GetText?c.GetText():c.GetChecked?c.GetChecked():c.GetValue();row[2]=row[2]||("✓ "+(kind==="c"?(v?"เลือก":"ไม่เลือก"):shown))}else{row[1]=false;row[2]="กรอกแล้วแต่ SMART ล้างค่าทิ้ง ต้องกรอกเอง"}}
+return rows}
 const table=rows=>'<table style="width:100%;border-collapse:collapse;margin:6px 0">'+rows.map(([l,ok,r])=>'<tr style="border-top:1px solid #ddd"><td style="padding:4px 6px 4px 0;vertical-align:top;white-space:nowrap">'+(ok?"✅":ok===null?"➖":"❌")+" "+E(l)+'</td><td style="padding:4px 0;color:'+(ok===false?"#c0392b":"#555")+'">'+E(r)+"</td></tr>").join("")+"</table>";
 const name=c=>"HN "+E(c.hn||"-")+(c.dx?" · "+E(c.dx):"");
 if(!batch){if(!formOpen()){show("ยังไม่เห็นฟอร์มบันทึกผู้ป่วย<br>กดปุ่ม <b>เพิ่ม</b> ในหน้า SMART ให้ฟอร์มเปิดขึ้นก่อน แล้วกด bookmark นี้อีกครั้ง");return}
-show("กำลังกรอก…");const rows=await fill(list[0]),bad=rows.filter(x=>x[1]===false).length;
+show("กำลังกรอก… <span id='mmP' style='color:#555'></span>");const rows=await fill(list[0]),bad=rows.filter(x=>x[1]===false).length;
 show('<p style="margin:0">'+(bad?"กรอกแล้ว แต่มี <b style=\"color:#c0392b\">"+bad+" ช่อง</b>ที่ต้องกรอกเอง":"กรอกครบแล้ว")+" ตรวจทุกช่องก่อนกด <b>บันทึก</b> ใน SMART</p>"+table(rows)+'<p style="margin:0;color:#777;font-size:12px">'+name(list[0])+"</p>");return}
 window.__mmRun=true;window.__mmStop=false;
 try{
-const mode=await ask("<p style=\"margin:0 0 6px\">จะกรอก <b>"+list.length+" เคส</b></p><ol style=\"margin:0 0 8px;padding-left:20px\">"+list.map(c=>"<li>"+name(c)+"</li>").join("")+"</ol><p style=\"margin:0;color:#555\"><b>ตรวจทีละเคส</b>: กรอกให้แล้วหยุดให้ตรวจ ก่อนกดบันทึกในกล่องนี้<br><b>บันทึกอัตโนมัติ</b>: กรอกและบันทึกต่อกันจนจบ หยุดเฉพาะเคสที่มีช่องกรอกไม่ได้</p>",[["ตรวจทีละเคส",1],["บันทึกอัตโนมัติ",0],["ยกเลิก",0]]);
-if(mode===2){box.remove();return}const review=mode===0;
-const res=[];
-for(let i=0;i<list.length;i++){if(window.__mmStop)break;const cs=list[i],head="<p style=\"margin:0 0 4px\"><b>เคส "+(i+1)+"/"+list.length+"</b> · "+name(cs)+"</p>";
-if(!formOpen()){const g=grid();show(head+"กำลังเปิดฟอร์มเพิ่ม…");if(g&&g.AddNewRow){await until(()=>!busy(),8000);g.AddNewRow()}
-if(!await until(()=>formOpen()&&!busy(),12000)){const a=await ask(head+"เปิดฟอร์มเพิ่มเองไม่ได้ กดปุ่ม <b>เพิ่ม</b> ในหน้า SMART แล้วกด <b>ฟอร์มเปิดแล้ว</b>",[["ฟอร์มเปิดแล้ว",1],["หยุด",0]]);if(a!==0||!formOpen()){res.push([cs,"หยุด"]);break}}}
-show(head+"กำลังกรอก…");const rows=await fill(cs),bad=rows.filter(x=>x[1]===false).length;
-let saved=false;
-while(!saved){let a=0;
+if(!st){const mode=await ask("<p style=\"margin:0 0 6px\">จะกรอก <b>"+list.length+" เคส</b></p><ol style=\"margin:0 0 8px;padding-left:20px\">"+list.map(c=>"<li>"+name(c)+"</li>").join("")+"</ol><p style=\"margin:0;color:#555\"><b>ตรวจทีละเคส</b>: กรอกให้แล้วหยุดให้ตรวจ ก่อนกดบันทึกในกล่องนี้<br><b>บันทึกอัตโนมัติ</b>: กรอกและบันทึกต่อกันจนจบ หยุดเฉพาะเคสที่มีช่องกรอกไม่ได้</p>",[["ตรวจทีละเคส",1],["บันทึกอัตโนมัติ",0],["ยกเลิก",0]]);
+if(mode===2){box.remove();return}st={list,i:0,review:mode===0,res:[],ph:""};sv(st)}
+const review=st.review,res=st.res,put=(i,x)=>{res.push([i,x]);st.i=i+1;st.ph="";sv(st)};
+if(st.ph==="save"){const i=st.i;await until(()=>!busy(),8000);if(!formOpen())put(i,"บันทึกแล้ว");else st.ph="fill"}
+for(let i=st.i;i<list.length;i++){if(window.__mmStop)break;const cs=list[i],head="<p style=\"margin:0 0 4px\"><b>เคส "+(i+1)+"/"+list.length+"</b> · "+name(cs)+"</p>";
+if(!formOpen()){const g=grid();show(head+"กำลังเปิดฟอร์มเพิ่ม…");st.i=i;st.ph="add";sv(st);if(g&&g.AddNewRow){await until(()=>!busy(),8000);g.AddNewRow()}
+if(!await until(()=>formOpen()&&!busy(),12000)){const a=await ask(head+"เปิดฟอร์มเพิ่มเองไม่ได้ กดปุ่ม <b>เพิ่ม</b> ในหน้า SMART<br>ถ้าหน้าโหลดใหม่ ให้กดบุ๊กมาร์กอีกครั้ง แล้วกด <b>ทำต่อ</b>",[["ฟอร์มเปิดแล้ว",1],["หยุด",0]]);if(a!==0||!formOpen()){st.paused=true;sv(st);window.__mmStop=true;break}}}
+st.i=i;st.ph="fill";sv(st);
+show(head+"กำลังกรอก… <span id='mmP' style='color:#555'></span>");const rows=await fill(cs),bad=rows.filter(x=>x[1]===false).length;
+let done=false;
+while(!done){let a=0;
 if(review||bad){a=await ask(head+(bad?"<p style=\"margin:0;color:#c0392b\">มี <b>"+bad+" ช่อง</b>ที่ต้องกรอกเองในฟอร์ม</p>":"<p style=\"margin:0\">ตรวจทุกช่องในฟอร์ม แก้ได้ตามต้องการ</p>")+table(rows),[["บันทึกแล้วไปเคสต่อไป",1],["ข้ามเคสนี้",0],["หยุด",0]])}
-if(a===1){res.push([cs,"ข้าม"]);try{grid().CancelEdit()}catch(e){}await until(()=>!formOpen()&&!busy(),8000);break}
-if(a===2){res.push([cs,"หยุด"]);window.__mmStop=true;break}
-show(head+"กำลังบันทึก…");const g=grid();
+if(a===1){put(i,"ข้าม");try{grid().CancelEdit()}catch(e){}await until(()=>!formOpen()&&!busy(),8000);break}
+if(a===2){st.paused=true;sv(st);window.__mmStop=true;break}
+show(head+"กำลังบันทึก…<br><span style=\"color:#555\">ถ้าหน้า SMART โหลดใหม่ ให้กดบุ๊กมาร์กอีกครั้ง แล้วกด ทำต่อ</span>");st.ph="save";sv(st);const g=grid();
 if(g&&g.UpdateEdit){g.UpdateEdit();await wait(400);await until(()=>!busy(),15000);await wait(300)}
 else{await ask(head+"กดปุ่ม <b>บันทึก</b> ของ SMART เอง แล้วกด <b>บันทึกแล้ว</b>",[["บันทึกแล้ว",1]])}
-if(!formOpen()){saved=true;res.push([cs,"บันทึกแล้ว"])}
-else{const b=await ask(head+"<p style=\"margin:0;color:#c0392b\">SMART ยังไม่ยอมบันทึก อาจมีช่องที่ต้องกรอกหรือผิดรูปแบบ (ดูช่องที่ขึ้นสีแดงในฟอร์ม) แก้แล้วกดบันทึกอีกครั้ง</p>",[["บันทึกอีกครั้ง",1],["ข้ามเคสนี้",0],["หยุด",0]]);
-if(b===1){try{grid().CancelEdit()}catch(e){}await until(()=>!formOpen()&&!busy(),8000);res.push([cs,"ข้าม"]);break}
-if(b===2){res.push([cs,"หยุด"]);window.__mmStop=true;break}}}}
-const ok=res.filter(r=>r[1]==="บันทึกแล้ว").length;
-show("<p style=\"margin:0 0 6px\">เสร็จแล้ว บันทึก <b>"+ok+"/"+list.length+" เคส</b></p>"+'<table style="width:100%;border-collapse:collapse">'+list.map(c=>{const r=res.find(x=>x[0]===c);const st=r?r[1]:"ยังไม่ได้ทำ";return'<tr style="border-top:1px solid #ddd"><td style="padding:4px 0">'+(st==="บันทึกแล้ว"?"✅":"⚠️")+" "+name(c)+'</td><td style="padding:4px 0 4px 6px;color:#555;white-space:nowrap">'+E(st)+"</td></tr>"}).join("")+"</table><p style=\"margin:8px 0 0;color:#555\">ตรวจในตาราง SMART อีกครั้ง แล้วกลับไป MedMed กด <b>ทำเครื่องหมายว่ากรอกแล้ว</b></p>");
+if(!formOpen()){done=true;put(i,"บันทึกแล้ว")}
+else{st.ph="fill";sv(st);const b=await ask(head+"<p style=\"margin:0;color:#c0392b\">SMART ยังไม่ยอมบันทึก อาจมีช่องที่ต้องกรอกหรือผิดรูปแบบ (ดูช่องที่ขึ้นสีแดงในฟอร์ม) แก้แล้วกดบันทึกอีกครั้ง</p>",[["บันทึกอีกครั้ง",1],["ข้ามเคสนี้",0],["หยุด",0]]);
+if(b===1){put(i,"ข้าม");try{grid().CancelEdit()}catch(e){}await until(()=>!formOpen()&&!busy(),8000);break}
+if(b===2){st.paused=true;sv(st);window.__mmStop=true;break}}}}
+const ok=res.filter(r=>r[1]==="บันทึกแล้ว").length,fin=st.i>=list.length;if(fin)sv(null);
+show("<p style=\"margin:0 0 6px\">"+(fin?"เสร็จแล้ว":"หยุดไว้")+" บันทึก <b>"+ok+"/"+list.length+" เคส</b></p>"+'<table style="width:100%;border-collapse:collapse">'+list.map((c,i)=>{const r=res.filter(x=>x[0]===i).pop();const t=r?r[1]:"ยังไม่ได้ทำ";return'<tr style="border-top:1px solid #ddd"><td style="padding:4px 0">'+(t==="บันทึกแล้ว"?"✅":"⚠️")+" "+name(c)+'</td><td style="padding:4px 0 4px 6px;color:#555;white-space:nowrap">'+E(t)+"</td></tr>"}).join("")+"</table><p style=\"margin:8px 0 0;color:#555\">"+(fin?"ตรวจในตาราง SMART อีกครั้ง แล้วกลับไป MedMed กด <b>ทำเครื่องหมายว่ากรอกแล้ว</b>":"กดบุ๊กมาร์กอีกครั้งเพื่อทำต่อจากเคสที่ "+(st.i+1))+"</p>");
 }finally{window.__mmRun=false}
 })();`;
 (()=>{const href="javascript:"+encodeURIComponent(BM_SRC),a=$("#bmLink");if(a){a.href=href;a.addEventListener("click",e=>{e.preventDefault();say("ลากปุ่มนี้ไปวางบนแถบบุ๊กมาร์ก (ไม่ต้องกด)")})}
