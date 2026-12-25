@@ -1064,7 +1064,7 @@ const col=ASPxClientControl.GetControlCollection(),AL={},G=n=>col.Get(P+(AL[n]||
 const XL={editnew_24_txtDate2:["วันที่สิ้นสุดการดูแล"],editnew_22_txtDate:["วันที่เริ่มดูแล"],DXEditor23:["สถานที่ปฏิบัติงาน","สถานปฏิบัติงาน"],editnew_18_txtDateStart:["วันที่เริ่มปฏิบัติ"],editnew_17_txtDateEnd:["วันที่สิ้นสุดปฏิบัติ"]};
 const N2=x=>String(x||"").replace(/[\s:：*]/g,"");
 function byLabel(names){const want=names.map(N2).filter(Boolean);if(!want.length)return null;
-const els=[...document.querySelectorAll("label,span,td,div,b")].filter(e=>!e.closest("#mmBox")&&e.children.length===0&&want.includes(N2(e.textContent)));
+const els=[...document.querySelectorAll("label,span,td,div,b,p")].filter(e=>!e.closest("#mmBox")&&e.textContent.length<80&&want.includes(N2(e.textContent))&&![...e.children].some(ch=>want.includes(N2(ch.textContent))));
 for(const e of els){let b=e;for(let k=0;k<6&&b;k++){b=b.parentElement;if(!b)break;const ed=[...b.querySelectorAll('[id^="'+P+'"]')].find(x=>!x.contains(e));
 if(ed){const rest=ed.id.slice(P.length).split("_");for(let n=rest.length;n>0;n--){const nm=rest.slice(0,n).join("_");if(col.Get(P+nm))return nm}break}}}return null}
 function resolve(name,label){if(col.Get(P+name)){delete AL[name];return true}const a=byLabel([label].concat(XL[name]||[]));if(a){AL[name]=a;return true}return false}
