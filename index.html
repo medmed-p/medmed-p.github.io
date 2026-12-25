@@ -1032,7 +1032,7 @@ function selUpdate(){$("#selBar").hidden=!selMode;$("#selBtn").hidden=selMode;$(
 $("#selBtn").addEventListener("click",()=>{selMode=true;selIds.clear();selUpdate();renderLog()});
 $("#selCancel").addEventListener("click",()=>{selMode=false;selIds.clear();selUpdate();renderLog()});
 $("#selTodo").addEventListener("click",()=>{cases.filter(c=>!c.smart).forEach(c=>selIds.add(String(c.id)));selUpdate();renderLog()});
-$("#list").addEventListener("change",e=>{const i=e.target.closest("[data-selIds]");if(!i)return;const id=i.dataset.selIds;if(i.checked)selIds.add(id);else selIds.delete(id);selUpdate();renderLog()});
+$("#list").addEventListener("change",e=>{const i=e.target.closest("[data-sel]");if(!i)return;const id=i.dataset.sel;if(i.checked)selIds.add(id);else selIds.delete(id);selUpdate();renderLog()});
 $("#selCopy").addEventListener("click",async()=>{const cs=cases.filter(c=>selIds.has(String(c.id)));if(!cs.length)return;const b=$("#selCopy");
 if(await copy(smartBatch(cs))){b.textContent="คัดลอกแล้ว ✓";say(`คัดลอก ${cs.length} เคสแล้ว ไปหน้า SMART แล้วกดบุ๊กมาร์ก MedMed → SMART`)}else b.textContent="คัดลอกไม่ได้";setTimeout(()=>{b.textContent="คัดลอกไปกรอก SMART"},2000)});
 $("#selDone").addEventListener("click",async()=>{const b=$("#selDone");if(b.textContent!=="ยืนยัน?"){b.textContent="ยืนยัน?";return}b.disabled=true;let n=0;
