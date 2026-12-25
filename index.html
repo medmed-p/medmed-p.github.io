@@ -167,8 +167,9 @@ button.big small{font-size:13px;font-family:"IBM Plex Sans Thai",sans-serif;opac
 .selbar{position:sticky;bottom:10px;z-index:15;margin:10px 0;padding:10px 12px;border-radius:14px;background:var(--card,var(--bg));border:2px solid var(--blue);box-shadow:0 6px 20px rgba(0,0,0,.18)}.selbar .row{margin-top:6px;gap:6px}
 .selc{display:flex;align-items:center;gap:8px;margin:-2px 0 8px;font-size:14px;color:var(--mute);cursor:pointer}.selc input{width:22px;height:22px}.item.picked{outline:2px solid var(--blue);outline-offset:-2px}
 .qlay{display:grid;gap:14px;margin-top:12px}.qmain>.card:first-child,.qside{margin-top:0}.qside{display:none}.qgbtn{margin-left:auto}
-@media(min-width:820px){.qlay{grid-template-columns:minmax(0,1fr) 280px;align-items:start}.qside{display:block;position:sticky;top:10px;margin:0}.qgbtn,.qgm{display:none}}
-.qgh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;max-height:55vh;overflow:auto;padding:2px}
+#v-quiz:has(.qlay),#v-nl2:has(.qlay){max-width:min(1500px,96vw)}
+@media(min-width:820px){.qlay{grid-template-columns:minmax(0,1fr) clamp(280px,26vw,400px);align-items:start}.qside{display:block;position:sticky;top:10px;margin:0}.qgbtn,.qgm{display:none}}
+.qgh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;max-height:55vh;overflow:auto;padding:4px;position:relative}
 .qc{min-height:40px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:14px}
 .qc.ok{background:#2e9e5b;border-color:#2e9e5b;color:#fff}.qc.bad{background:#d64545;border-color:#d64545;color:#fff}.qc.fl{background:#f08c1a;border-color:#f08c1a;color:#fff}.qc.pk{background:var(--blue);border-color:var(--blue);color:#fff}
 .qc.cur{outline:3px solid var(--ink);outline-offset:1px}
@@ -888,7 +889,8 @@ const showA=!r.exam&&answered&&qv==="a";
 el.innerHTML=`<div class="nlhead"><button class="sm" data-nlback="mode" aria-label="ย้อนกลับ">←</button><div><h2>ข้อ ${r.i+1}/${n}</h2><span class="mute">${esc(s.title)}${r.sub&&r.sub!=="*"?" · "+esc(r.sub):""} · ${qModeName(r.mode)}${r.exam?" · สอบจริง":""}</span></div>${r.exam?`<span class="nltimer" id="${o.pre}Timer">${mmss(time())}</span>`:""}<button class="sm qgbtn" data-nlgrid="1" aria-expanded="${!!V.gridOpen}">ตารางข้อ ${V.gridOpen?"▴":"▾"}</button></div><div class="bar"><i style="width:${(r.i+1)/n*100}%"></i></div>
 <div class="qlay"><div class="qmain">${V.gridOpen?`<div class="card qgm">${grid}</div>`:""}${showA?aCard:qCard}
 <div class="row nlnav">${!r.exam&&answered?`<button data-nlqv="1">${showA?"โจทย์":"เฉลย"}</button>`:"<span></span>"}<span class="nlnr">${flagBtn}${nextBtn}</span></div></div>
-<aside class="card qside">${grid}</aside></div>`;return}
+<aside class="card qside">${grid}</aside></div>`;
+el.querySelectorAll(".qgrid .cur").forEach(c=>{const g=c.parentElement;g.scrollTop=c.offsetTop-g.offsetTop-g.clientHeight/2+c.offsetHeight/2});return}
 if(V.view==="result"){const h=V.result,pct=Math.round(h.score/h.total*100),hist=(d.hist[s.id]||[]).slice().reverse();
 el.innerHTML=head("สรุปผล + วิเคราะห์","mode")+`<div class="card nlscore"><div><b>${h.score}/${h.total}</b><span>${h.unit||"คะแนน"}</span></div><div><b>${pct}%</b><span>ถูก</span></div>${h.flagN?`<div><b>${h.flagN}</b><span>ไม่แน่ใจ</span></div>`:""}${h.secs?`<div><b>${mmss(h.secs)}</b><span>เวลา</span></div>`:""}</div>
 ${Object.keys(h.topics).length?`<div class="card"><h3>คะแนนแยกตาม${o.subLabel}</h3><div class="nltopics">${Object.entries(h.topics).sort((x,y)=>x[0].localeCompare(y[0],"th")).map(([t,[c,n]])=>`<div><span>${esc(t)}</span><i><em style="width:${c/n*100}%" class="${c/n<.5?"lo":c/n<.75?"mid":""}"></em></i><b>${c}/${n} · ${Math.round(c/n*100)}%</b></div>`).join("")}</div></div>`:""}
